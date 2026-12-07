@@ -363,40 +363,118 @@ CREATE INDEX IX_ChiTiet_MaKhoanThu
 GO
 
 -- =====================================================
--- DU LIEU MAU KHOI TAO (SEED DATA DE TEST)
+-- DU LIEU MAU KHOI TAO (FULL TEST DATA CHO 4 DEV & QA)
 -- =====================================================
+USE BlueMoonDB_Final;
+GO
 
--- Danh mục khoản thu chuẩn theo đề bài BlueMoon
-INSERT INTO DanhMucKhoanThu (TenKhoanThu, DonViTinh, LoaiPhi, BatBuoc) VALUES
-(N'Tiền điện sinh hoạt', N'kWh', 'CHI_SO', 1),
-(N'Tiền nước sinh hoạt', N'm3', 'CHI_SO', 1),
-(N'Phí dịch vụ chung cư', N'm2', 'DIEN_TICH', 1),
-(N'Phí quản lý vận hành', N'm2', 'DIEN_TICH', 1),
-(N'Quỹ tự nguyện phường Khương Đình', N'Hộ', 'TU_NGUYEN', 0);
-
--- Đơn giá áp dụng ban đầu
-INSERT INTO LichSuDonGia (MaKhoanThu, DonGia, NgayApDung) VALUES
-                                                              (1, 3500, '2026-01-01'),
-                                                              (2, 15000, '2026-01-01'),
-                                                              (3, 5000, '2026-01-01'),
-                                                              (4, 7000, '2026-01-01'),
-                                                              (5, 50000, '2026-01-01');
-
--- Một vài phòng mẫu để hiển thị lên sơ đồ tầng
-INSERT INTO Phong (MaPhong, DiaChi, Tang, DienTich, GiaCoBan, TrangThai) VALUES
-                                                                             ('P101', N'Tòa A - Chung cư BlueMoon', 1, 65.5, 8000000, N'Còn trống'),
-                                                                             ('P102', N'Tòa A - Chung cư BlueMoon', 1, 75.0, 9500000, N'Còn trống'),
-                                                                             ('P201', N'Tòa A - Chung cư BlueMoon', 2, 65.5, 8000000, N'Còn trống'),
-                                                                             ('P202', N'Tòa A - Chung cư BlueMoon', 2, 85.0, 11000000, N'Còn trống');
+-- 1. TAI KHOAN (Mật khẩu mặc định của tất cả tài khoản test là: 123456)
 INSERT INTO TaiKhoan (TenDangNhap, MatKhauHash, HoTen, SoDienThoai, VaiTro, TrangThai) VALUES
-    ('admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Ban Quản Lý BlueMoon', '0901234567', 'ADMIN', 1);
+('admin',      '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Ban Quản Lý BlueMoon',   '0901234567', 'ADMIN',     1),
+('nhanvien01', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Lê Thu Trang (Kế toán)', '0901000002', 'NHAN_VIEN', 1),
+('cudan_p101', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Nguyễn Văn Hùng',        '0912345678', 'CU_DAN',    1),
+('cudan_p102', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Trần Thị Mai Lan',       '0987654321', 'CU_DAN',    1),
+('cudan_p201', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Lê Hoàng Nam',           '0905112233', 'CU_DAN',    1);
 GO
 
-
-PRINT N'Tao Database BlueMoonDB_Final va du lieu mau thanh cong!';
+-- 2. PHONG / CAN HO (Đủ 3 trạng thái: Đang sử dụng, Còn trống, Bảo trì)
+INSERT INTO Phong (MaPhong, DiaChi, Tang, DienTich, GiaCoBan, TrangThai, GhiChu) VALUES
+('P101', N'Tòa A - Chung cư BlueMoon', 1, 65.50, 8000000,  N'Đang sử dụng', N'Căn góc thoáng mát'),
+('P102', N'Tòa A - Chung cư BlueMoon', 1, 75.00, 9500000,  N'Đang sử dụng', N'Hộ gia đình ở ổn định'),
+('P103', N'Tòa A - Chung cư BlueMoon', 1, 70.00, 8500000,  N'Còn trống',    N'Sẵn sàng bàn giao'),
+('P201', N'Tòa A - Chung cư BlueMoon', 2, 65.50, 8000000,  N'Đang sử dụng', N'Có trẻ nhỏ'),
+('P202', N'Tòa A - Chung cư BlueMoon', 2, 85.00, 11000000, N'Đang sử dụng', N'Căn 3 phòng ngủ'),
+('P203', N'Tòa A - Chung cư BlueMoon', 2, 60.00, 7500000,  N'Bảo trì',      N'Đang bảo trì hệ thống điều hòa'),
+('P301', N'Tòa A - Chung cư BlueMoon', 3, 70.00, 8500000,  N'Còn trống',    N'Mới sơn sửa'),
+('P302', N'Tòa A - Chung cư BlueMoon', 3, 65.50, 8000000,  N'Đang sử dụng', N'Khách thuê công tác');
 GO
 
+-- 3. HO GIA DINH (Gắn với 5 phòng Đang sử dụng -> MaHo tự tăng từ 1 đến 5)
+INSERT INTO HoGiaDinh (MaPhong, SoHoKhau, NgayDangKy, TrangThaiHo, GhiChu) VALUES
+('P101', 'SHK-2025-001', '2025-03-15', N'Đang ở', N'Hộ gia đình 3 người'),
+('P102', 'SHK-2025-002', '2025-06-01', N'Đang ở', N'Hộ gia đình 2 người'),
+('P201', 'SHK-2024-003', '2024-11-10', N'Đang ở', N'Cư dân lâu năm'),
+('P202', 'SHK-2025-004', '2025-01-20', N'Đang ở', N'Hộ gia đình 3 thế hệ'),
+('P302', 'SHK-2026-005', '2026-09-05', N'Đang ở', N'Đăng ký tạm trú dài hạn');
+GO
 
+-- 4. NHAN KHAU (Chủ hộ có LaChuHo = 1, liên kết MaTK cho 3 chủ hộ để test Cổng cư dân)
+INSERT INTO NhanKhau (MaHo, MaTK, HoTen, CCCD, NgaySinh, GioiTinh, QuanHeChuHo, LaChuHo, SoDienThoai, SDTDuPhong, DiaChiThuongTru) VALUES
+(1, 3,    N'Nguyễn Văn Hùng',  '001088001234', '1988-04-12', N'Nam', N'Chủ hộ', 1, '0912345678', '0912000111', N'P101 Tòa A BlueMoon, Khương Đình, Hà Nội'),
+(1, NULL, N'Đỗ Thu Hà',        '001190005678', '1990-08-25', N'Nữ',  N'Vợ',     0, '0912345679', NULL,         N'P101 Tòa A BlueMoon, Khương Đình, Hà Nội'),
+(1, NULL, N'Nguyễn Minh Khôi', NULL,           '2016-09-10', N'Nam', N'Con',    0, NULL,         NULL,         N'P101 Tòa A BlueMoon, Khương Đình, Hà Nội'),
+(2, 4,    N'Trần Thị Mai Lan', '034195002211', '1995-11-02', N'Nữ',  N'Chủ hộ', 1, '0987654321', '0987000222', N'Thái Bình (Tạm trú tại P102 BlueMoon)'),
+(2, NULL, N'Trần Quốc Bảo',    '034098003344', '1998-02-14', N'Nam', N'Em trai',0, '0987654322', NULL,         N'Thái Bình (Tạm trú tại P102 BlueMoon)'),
+(3, 5,    N'Lê Hoàng Nam',     '001085007788', '1985-01-30', N'Nam', N'Chủ hộ', 1, '0905112233', '0905000333', N'P201 Tòa A BlueMoon, Khương Đình, Hà Nội'),
+(3, NULL, N'Lê Thảo Vy',       NULL,           '2018-05-14', N'Nữ',  N'Con',    0, NULL,         NULL,         N'P201 Tòa A BlueMoon, Khương Đình, Hà Nội'),
+(4, NULL, N'Phạm Minh Tuấn',   '027082006655', '1982-12-19', N'Nam', N'Chủ hộ', 1, '0936889900', '0936000444', N'P202 Tòa A BlueMoon, Khương Đình, Hà Nội'),
+(4, NULL, N'Nguyễn Thị Hương', '027184001122', '1984-07-08', N'Nữ',  N'Vợ',     0, '0936889901', NULL,         N'P202 Tòa A BlueMoon, Khương Đình, Hà Nội'),
+(5, NULL, N'Vũ Ngọc Ánh',      '036199008877', '1999-03-22', N'Nữ',  N'Chủ hộ', 1, '0977445566', NULL,         N'Nam Định (Tạm trú tại P302 BlueMoon)');
+GO
+
+-- 5. BIEN DONG NHAN KHAU
+INSERT INTO BienDongNhanKhau (MaNhanKhau, LoaiBienDong, NgayBatDau, NgayKetThuc, LyDo, DiaChiLienQuan, TrangThai) VALUES
+(4,  N'Tạm trú',  '2025-06-01', '2027-06-01', N'Làm việc tại Hà Nội',          N'Xã Đông Hưng, Tỉnh Thái Bình', N'Đang hiệu lực'),
+(5,  N'Tạm trú',  '2025-06-01', '2027-06-01', N'Học tập và làm việc tại Hà Nội', N'Xã Đông Hưng, Tỉnh Thái Bình', N'Đang hiệu lực'),
+(10, N'Tạm trú',  '2026-09-05', '2027-09-05', N'Công tác dài hạn',              N'Huyện Giao Thủy, Tỉnh Nam Định', N'Đang hiệu lực'),
+(9,  N'Tạm vắng', '2026-12-01', '2026-12-20', N'Về quê thăm gia đình',          N'TP. Bắc Ninh, Tỉnh Bắc Ninh',   N'Đang hiệu lực');
+GO
+
+-- 6. DANH MUC KHOAN THU & LICH SU DON GIA
+INSERT INTO DanhMucKhoanThu (TenKhoanThu, DonViTinh, LoaiPhi, BatBuoc) VALUES
+(N'Tiền điện sinh hoạt',             N'kWh', 'CHI_SO',    1),
+(N'Tiền nước sinh hoạt',             N'm3',  'CHI_SO',    1),
+(N'Phí dịch vụ chung cư',            N'm2',  'DIEN_TICH', 1),
+(N'Phí quản lý vận hành',            N'm2',  'DIEN_TICH', 1),
+(N'Quỹ tự nguyện phường Khương Đình', N'Hộ',  'TU_NGUYEN', 0);
+GO
+
+INSERT INTO LichSuDonGia (MaKhoanThu, DonGia, NgayApDung) VALUES
+(1, 3500,  '2026-01-01'),
+(2, 15000, '2026-01-01'),
+(3, 5000,  '2026-01-01'),
+(4, 7000,  '2026-01-01'),
+(5, 50000, '2026-01-01');
+GO
+
+-- 7. CHI SO DIEN NUOC THANG 10 & 11/2026
+INSERT INTO ChiSoDienNuoc (MaPhong, Thang, Nam, DienCu, DienMoi, NuocCu, NuocMoi, NgayChot) VALUES
+('P101', 10, 2026, 1200, 1380, 140, 155, '2026-10-28'),
+('P101', 11, 2026, 1380, 1590, 155, 172, '2026-11-28'),
+('P102', 11, 2026, 850,  970,  90,  102, '2026-11-28'),
+('P201', 11, 2026, 2100, 2340, 210, 232, '2026-11-28'),
+('P202', 11, 2026, 3050, 3410, 315, 348, '2026-11-28'),
+('P302', 11, 2026, 410,  505,  45,  54,  '2026-11-28');
+GO
+
+-- 8. HOA DON, CHI TIET HOA DON & THANH TOAN
+INSERT INTO HoaDon (MaHo, Thang, Nam, TongTien, TrangThai, HanChot) VALUES
+(1, 10, 2026, 1641000, N'Đã thanh toán',       '2026-11-10'),
+(3, 10, 2026, 1850000, N'Quá hạn',             '2026-11-10'),
+(1, 11, 2026, 1776000, N'Đã thanh toán',       '2026-12-10'),
+(2, 11, 2026, 1500000, N'Chưa thanh toán',     '2026-12-10'),
+(3, 11, 2026, 1956000, N'Thanh toán một phần', '2026-12-10');
+GO
+
+INSERT INTO ChiTietHoaDon (MaHD, MaKhoanThu, SoLuong, DonGiaApDung, ThanhTien) VALUES
+(3, 1, 210.000, 3500,  735000),
+(3, 2, 17.000,  15000, 255000),
+(3, 3, 65.500,  5000,  327500),
+(3, 4, 65.500,  7000,  458500),
+(4, 1, 120.000, 3500,  420000),
+(4, 2, 12.000,  15000, 180000),
+(4, 3, 75.000,  5000,  375000),
+(4, 4, 75.000,  7000,  525000);
+GO
+
+INSERT INTO ThanhToan (MaHD, SoTien, HinhThuc, NgayThanhToan, MaGiaoDich, TrangThai) VALUES
+(1, 1641000, N'Chuyển khoản', '2026-11-05 14:20:00', 'VCB2026110501', N'Thành công'),
+(3, 1776000, N'Chuyển khoản', '2026-12-03 19:45:00', 'MB2026120399',  N'Thành công'),
+(5, 1000000, N'Tiền mặt',     '2026-12-05 09:30:00', NULL,            N'Thành công');
+GO
+
+PRINT N'Tao Database BlueMoonDB_Final va nap day du du lieu test thanh cong!';
+GO
 
 -- =====================================================
 -- bluemoon_app
