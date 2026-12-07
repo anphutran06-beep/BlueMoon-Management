@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane fx:id="mainBorderPane" prefHeight="720.0" prefWidth="1200.0"
+            stylesheets="@../css/style.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="vn.bluemoon.controller.MainController">
+
+    <left>
+        <VBox prefWidth="240.0" spacing="8.0" style="-fx-background-color: #1E293B;">
+            <padding>
+                <Insets bottom="20.0" left="16.0" right="16.0" top="24.0" />
+            </padding>
+
+            <Label text="BLUEMOON" textFill="WHITE">
+                <font><Font name="System Bold" size="22.0" /></font>
+            </Label>
+            <Label text="Hệ thống Quản lý Chung cư" textFill="#94A3B8">
+                <font><Font size="12.0" /></font>
+            </Label>
+
+            <Separator opacity="0.2">
+                <VBox.margin><Insets bottom="12.0" top="12.0" /></VBox.margin>
+            </Separator>
+
+            <Button fx:id="btnTongQuan" maxWidth="Infinity" alignment="CENTER_LEFT"
+                    onAction="#handleShowTongQuan" text="🏠  Tổng quan"
+                    style="-fx-background-color: #334155; -fx-text-fill: white; -fx-font-size: 14px; -fx-padding: 10 14; -fx-cursor: hand;" />
+
+            <Button fx:id="btnPhong" maxWidth="Infinity" alignment="CENTER_LEFT"
+                    onAction="#handleShowPhong" text="🏢  Phòng &amp; Sơ đồ"
+                    style="-fx-background-color: transparent; -fx-text-fill: #CBD5E1; -fx-font-size: 14px; -fx-padding: 10 14; -fx-cursor: hand;" />
+
+            <Button fx:id="btnCuDan" maxWidth="Infinity" alignment="CENTER_LEFT"
+                    onAction="#handleShowCuDan" text="👨‍👩‍👧‍👦  Hộ khẩu &amp; Cư dân"
+                    style="-fx-background-color: transparent; -fx-text-fill: #CBD5E1; -fx-font-size: 14px; -fx-padding: 10 14; -fx-cursor: hand;" />
+
+            <Button fx:id="btnKhoanThu" maxWidth="Infinity" alignment="CENTER_LEFT"
+                    onAction="#handleShowKhoanThu" text="⚡  Khoản thu &amp; Điện nước"
+                    style="-fx-background-color: transparent; -fx-text-fill: #CBD5E1; -fx-font-size: 14px; -fx-padding: 10 14; -fx-cursor: hand;" />
+
+            <Button fx:id="btnThuTien" maxWidth="Infinity" alignment="CENTER_LEFT"
+                    onAction="#handleShowThuTien" text="💰  Thu tiền &amp; Báo cáo"
+                    style="-fx-background-color: transparent; -fx-text-fill: #CBD5E1; -fx-font-size: 14px; -fx-padding: 10 14; -fx-cursor: hand;" />
+
+            <Button fx:id="btnTaiKhoan" maxWidth="Infinity" alignment="CENTER_LEFT"
+                    onAction="#handleShowTaiKhoan" text="🔐  Tài khoản &amp; Cổng cư dân"
+                    style="-fx-background-color: transparent; -fx-text-fill: #CBD5E1; -fx-font-size: 14px; -fx-padding: 10 14; -fx-cursor: hand;" />
+
+            <Region VBox.vgrow="ALWAYS" />
+
+            <Separator opacity="0.2" />
+            <Label fx:id="lblUserInfo" text="User: Admin" textFill="#E2E8F0" wrapText="true">
+                <font><Font size="12.0" /></font>
+            </Label>
+        </VBox>
+    </left>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" prefHeight="56.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
+            <padding>
+                <Insets left="24.0" right="24.0" />
+            </padding>
+            <Label fx:id="lblPageTitle" text="TỔNG QUAN HỆ THỐNG" textFill="#0F172A">
+                <font><Font name="System Bold" size="16.0" /></font>
+            </Label>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox alignment="CENTER" spacing="12.0" style="-fx-background-color: #F8FAFC;">
+            <Label text="Chào mừng đến với Hệ thống Quản lý Chung cư BlueMoon" textFill="#1E293B">
+                <font><Font name="System Bold" size="20.0" /></font>
+            </Label>
+            <Label text="Chọn chức năng ở thanh menu bên trái để bắt đầu làm việc." textFill="#64748B">
+                <font><Font size="14.0" /></font>
+            </Label>
+        </VBox>
+    </center>
+
+</BorderPane>
