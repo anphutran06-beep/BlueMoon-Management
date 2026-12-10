@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" prefWidth="960.0" prefHeight="664.0"
+         stylesheets="@../css/style.css"
+         xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="vn.bluemoon.controller.KhoanThuController">
+
+    <!-- ==================== TAB 1: FT-02 KHOẢN THU & BẢNG GIÁ ==================== -->
+    <Tab fx:id="tabKhoanThu" text="Khoản thu &amp; Bảng giá (FT-02)">
+        <VBox spacing="12.0" styleClass="content-pane">
+
+            <!-- Thanh tìm kiếm & lọc khoản thu -->
+            <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="card">
+                <TextField fx:id="txtSearchKhoanThu" promptText="Tìm tên khoản thu, ĐVT..."
+                           prefWidth="210.0" onAction="#handleSearchKhoanThu" />
+                <ComboBox fx:id="cbFilterLoaiPhi" promptText="Loại phí" prefWidth="150.0" minWidth="-Infinity" />
+                <ComboBox fx:id="cbFilterTrangThaiFee" promptText="Trạng thái" prefWidth="145.0" minWidth="-Infinity" />
+                <Button text="Tìm kiếm" onAction="#handleSearchKhoanThu" styleClass="btn-secondary" minWidth="-Infinity" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="Làm mới" onAction="#handleResetKhoanThuForm" styleClass="btn-secondary" minWidth="-Infinity" />
+                <Button text="+ Thêm khoản thu" onAction="#handleOpenAddKhoanThuMode" styleClass="btn-primary" minWidth="-Infinity" />
+            </HBox>
+
+            <!-- Nội dung chính: Bảng danh sách trái + Form cấu hình & Lịch sử giá phải -->
+            <HBox spacing="12.0" VBox.vgrow="ALWAYS">
+
+                <!-- Bảng danh sách khoản thu kèm đơn giá hiện tại -->
+                <VBox spacing="8.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label text="Danh mục Khoản thu &amp; Bảng giá hiện hành" styleClass="section-title" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblKhoanThuCount" text="0 khoản thu" style="-fx-text-fill: #64748B;" />
+                    </HBox>
+                    <TableView fx:id="tblKhoanThu" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colKtMa" text="Mã" prefWidth="48.0" />
+                            <TableColumn fx:id="colKtTen" text="Tên khoản thu" prefWidth="185.0" />
+                            <TableColumn fx:id="colKtDvt" text="ĐVT" prefWidth="60.0" />
+                            <TableColumn fx:id="colKtLoaiPhi" text="Loại phí" prefWidth="95.0" />
+                            <TableColumn fx:id="colKtBatBuoc" text="Tính chất" prefWidth="82.0" />
+                            <TableColumn fx:id="colKtDonGia" text="Đơn giá hiện tại" prefWidth="115.0" />
+                            <TableColumn fx:id="colKtNgayApDung" text="Áp dụng từ" prefWidth="92.0" />
+                            <TableColumn fx:id="colKtTrangThai" text="Trạng thái" prefWidth="105.0" />
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- Cột phải: Form CRUD Khoản thu + Đổi đơn giá & Lịch sử giá -->
+                <VBox spacing="10.0" prefWidth="360.0" minWidth="345.0">
+
+                    <!-- Card 1: Form thêm / sửa thông tin khoản thu -->
+                    <VBox spacing="8.0" styleClass="card">
+                        <Label fx:id="lblFormModeTitle" text="Thêm khoản thu mới" styleClass="section-title" />
+
+                        <GridPane hgap="8.0" vgap="7.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="102.0" />
+                                <ColumnConstraints hgrow="ALWAYS" />
+                            </columnConstraints>
+
+                            <Label text="Tên khoản thu:" styleClass="label-field" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                            <TextField fx:id="txtTenKhoanThu" promptText="VD: Phí quản lý vận hành"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                            <Label text="Đơn vị tính:" styleClass="label-field" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                            <TextField fx:id="txtDonViTinh" promptText="kWh, m3, m2, Hộ..."
+                                       GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+                            <Label text="Loại phí:" styleClass="label-field" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                            <ComboBox fx:id="cbLoaiPhi" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+                            <Label text="Tùy chọn:" styleClass="label-field" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                            <HBox spacing="14.0" alignment="CENTER_LEFT" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                                <CheckBox fx:id="chkBatBuoc" text="Bắt buộc" selected="true" />
+                                <CheckBox fx:id="chkTrangThaiFee" text="Đang áp dụng" selected="true" />
+                            </HBox>
+                        </GridPane>
+
+                        <!-- Đơn giá ban đầu (chỉ hiển thị khi thêm mới) -->
+                        <GridPane fx:id="boxGiaBanDau" hgap="8.0" vgap="7.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="102.0" />
+                                <ColumnConstraints hgrow="ALWAYS" />
+                            </columnConstraints>
+                            <Label text="Đơn giá đầu:" styleClass="label-field" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                            <TextField fx:id="txtDonGiaBanDau" promptText="VNĐ (>= 0)"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                            <Label text="Ngày áp dụng:" styleClass="label-field" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                            <DatePicker fx:id="dpNgayApDungBanDau" maxWidth="Infinity"
+                                        GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                        </GridPane>
+
+                        <HBox spacing="8.0" alignment="CENTER_RIGHT">
+                            <Button fx:id="btnToggleTrangThaiFee" text="Ngừng áp dụng"
+                                    onAction="#handleToggleTrangThaiKhoanThu" styleClass="btn-secondary" />
+                            <Button fx:id="btnDeleteKhoanThu" text="Xóa"
+                                    onAction="#handleDeleteKhoanThu" styleClass="btn-danger" />
+                            <Button fx:id="btnSaveKhoanThu" text="Lưu khoản thu"
+                                    onAction="#handleSaveKhoanThu" styleClass="btn-success" />
+                        </HBox>
+                    </VBox>
+
+                    <!-- Card 2: Đổi đơn giá mới & Bảng lịch sử đơn giá -->
+                    <VBox spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                            <Label text="Đổi đơn giá &amp; Lịch sử giá" styleClass="section-title" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblPriceHistoryTarget" text="Chưa chọn khoản thu"
+                                   style="-fx-text-fill: #2563EB; -fx-font-weight: bold; -fx-font-size: 12px;" />
+                        </HBox>
+
+                        <GridPane hgap="8.0" vgap="6.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="102.0" />
+                                <ColumnConstraints hgrow="ALWAYS" />
+                            </columnConstraints>
+                            <Label text="Đơn giá mới:" styleClass="label-field" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                            <TextField fx:id="txtDonGiaMoi" promptText="Nhập đơn giá mới (VNĐ)"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                            <Label text="Áp dụng từ:" styleClass="label-field" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                            <HBox spacing="8.0" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <DatePicker fx:id="dpNgayApDungMoi" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                <Button fx:id="btnCapNhatGiaMoi" text="Đổi giá"
+                                        onAction="#handleCapNhatDonGiaMoi" styleClass="btn-primary" minWidth="-Infinity" />
+                            </HBox>
+                        </GridPane>
+
+                        <Label text="* Chỉ tạo mốc hiệu lực mới, không ảnh hưởng hóa đơn cũ."
+                               style="-fx-text-fill: #64748B; -fx-font-size: 11px; -fx-font-style: italic;" wrapText="true" />
+
+                        <TableView fx:id="tblLichSuGia" VBox.vgrow="ALWAYS" minHeight="110.0">
+                            <columns>
+                                <TableColumn fx:id="colLsDonGia" text="Đơn giá" prefWidth="115.0" />
+                                <TableColumn fx:id="colLsNgayApDung" text="Ngày áp dụng" prefWidth="102.0" />
+                                <TableColumn fx:id="colLsNgayKetThuc" text="Ngày kết thúc" prefWidth="105.0" />
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </Tab>
+
+    <!-- ==================== TAB 2: FT-04 CHỈ SỐ ĐIỆN NƯỚC & SINH HÓA ĐƠN ==================== -->
+    <Tab fx:id="tabChiSoHoaDon" text="Chỉ số Điện/Nước &amp; Sinh hóa đơn (FT-04)">
+        <VBox spacing="12.0" styleClass="content-pane">
+
+            <!-- Thanh chọn kỳ, hạn chót thanh toán & sinh hóa đơn hàng loạt -->
+            <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="card">
+                <Label text="Tháng:" styleClass="label-field" minWidth="-Infinity" />
+                <ComboBox fx:id="cbKyThang" prefWidth="80.0" minWidth="-Infinity" />
+                <Label text="Năm:" styleClass="label-field" minWidth="-Infinity" />
+                <ComboBox fx:id="cbKyNam" prefWidth="95.0" minWidth="-Infinity" />
+                <Button text="Tải kỳ" onAction="#handleLoadKyDienNuoc" styleClass="btn-secondary" minWidth="-Infinity" />
+                <Separator orientation="VERTICAL" />
+                <Label text="Hạn chót:" styleClass="label-field" minWidth="-Infinity" />
+                <DatePicker fx:id="dpHanChot" prefWidth="140.0" minWidth="-Infinity" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button fx:id="btnSinhHoaDonHangLoat" text="Sinh hóa đơn hàng loạt"
+                        onAction="#handleSinhHoaDonHangLoat" styleClass="btn-primary" minWidth="-Infinity" />
+            </HBox>
+
+            <!-- Bảng chốt chỉ số điện nước theo kỳ -->
+            <VBox spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <Label text="Bảng chốt chỉ số Điện / Nước (Các hộ đang ở)" styleClass="section-title" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblBangChotSummary" text="0 hộ đang ở" style="-fx-text-fill: #64748B;" />
+                </HBox>
+                <TableView fx:id="tblChiSoDienNuoc" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colCsPhong" text="Phòng" prefWidth="65.0" />
+                        <TableColumn fx:id="colCsChuHo" text="Chủ hộ" prefWidth="145.0" />
+                        <TableColumn fx:id="colCsDienTich" text="Diện tích" prefWidth="78.0" />
+                        <TableColumn fx:id="colCsDienCu" text="Điện cũ" prefWidth="70.0" />
+                        <TableColumn fx:id="colCsDienMoi" text="Điện mới" prefWidth="72.0" />
+                        <TableColumn fx:id="colCsDienTieuThu" text="Điện TT" prefWidth="82.0" />
+                        <TableColumn fx:id="colCsNuocCu" text="Nước cũ" prefWidth="70.0" />
+                        <TableColumn fx:id="colCsNuocMoi" text="Nước mới" prefWidth="72.0" />
+                        <TableColumn fx:id="colCsNuocTieuThu" text="Nước TT" prefWidth="82.0" />
+                        <TableColumn fx:id="colCsNgayChot" text="Ngày chốt" prefWidth="92.0" />
+                        <TableColumn fx:id="colCsTrangThaiHd" text="Trạng thái HĐ" prefWidth="128.0" />
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- Khu vực dưới: Form nhập chỉ số (trái) + Quỹ tự nguyện (phải) -->
+            <HBox spacing="12.0">
+
+                <!-- Form nhập chỉ số Điện / Nước -->
+                <VBox spacing="8.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label text="Nhập chỉ số Điện / Nước" styleClass="section-title" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblSelectedRoomInfo" text="Chọn một phòng trên bảng"
+                               style="-fx-text-fill: #2563EB; -fx-font-weight: bold;" />
+                    </HBox>
+
+                    <GridPane hgap="10.0" vgap="8.0">
+                        <columnConstraints>
+                            <ColumnConstraints prefWidth="88.0" />
+                            <ColumnConstraints prefWidth="125.0" hgrow="SOMETIMES" />
+                            <ColumnConstraints prefWidth="88.0" />
+                            <ColumnConstraints prefWidth="125.0" hgrow="SOMETIMES" />
+                            <ColumnConstraints prefWidth="75.0" />
+                            <ColumnConstraints prefWidth="115.0" hgrow="SOMETIMES" />
+                        </columnConstraints>
+
+                        <Label text="Phòng:" styleClass="label-field" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                        <ComboBox fx:id="cbPhongChiSo" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                        <Label text="Ngày chốt:" styleClass="label-field" GridPane.rowIndex="0" GridPane.columnIndex="2" />
+                        <DatePicker fx:id="dpNgayChotChiSo" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="3" />
+
+                        <Button fx:id="btnNapKyTruoc" text="Lấy kỳ trước" onAction="#handleLoadPreviousReading"
+                                styleClass="btn-secondary" maxWidth="Infinity"
+                                GridPane.rowIndex="0" GridPane.columnIndex="4" GridPane.columnSpan="2" />
+
+                        <Label text="Điện cũ:" styleClass="label-field" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                        <TextField fx:id="txtDienCu" promptText="kWh cũ" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+                        <Label text="Điện mới:" styleClass="label-field" GridPane.rowIndex="1" GridPane.columnIndex="2" />
+                        <TextField fx:id="txtDienMoi" promptText="kWh mới" GridPane.rowIndex="1" GridPane.columnIndex="3" />
+
+                        <Label text="Tiêu thụ:" styleClass="label-field" GridPane.rowIndex="1" GridPane.columnIndex="4" />
+                        <Label fx:id="lblDienTieuThu" text="0 kWh"
+                               style="-fx-text-fill: #15803D; -fx-font-weight: bold;"
+                               GridPane.rowIndex="1" GridPane.columnIndex="5" />
+
+                        <Label text="Nước cũ:" styleClass="label-field" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                        <TextField fx:id="txtNuocCu" promptText="m³ cũ" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+
+                        <Label text="Nước mới:" styleClass="label-field" GridPane.rowIndex="2" GridPane.columnIndex="2" />
+                        <TextField fx:id="txtNuocMoi" promptText="m³ mới" GridPane.rowIndex="2" GridPane.columnIndex="3" />
+
+                        <Label text="Tiêu thụ:" styleClass="label-field" GridPane.rowIndex="2" GridPane.columnIndex="4" />
+                        <Label fx:id="lblNuocTieuThu" text="0 m³"
+                               style="-fx-text-fill: #0284C7; -fx-font-weight: bold;"
+                               GridPane.rowIndex="2" GridPane.columnIndex="5" />
+                    </GridPane>
+
+                    <Label fx:id="lblChiSoWarning" visible="false" managed="false" wrapText="true"
+                           styleClass="error-banner" />
+
+                    <HBox spacing="10.0" alignment="CENTER_RIGHT">
+                        <Button fx:id="btnLuuChiSo" text="Lưu chỉ số"
+                                onAction="#handleLuuChiSo" styleClass="btn-secondary" />
+                        <Button fx:id="btnLuuVaSinhHoaDon" text="Lưu &amp; Sinh hóa đơn"
+                                onAction="#handleLuuVaSinhHoaDon" styleClass="btn-success" />
+                    </HBox>
+                </VBox>
+
+                <!-- Khu vực tích chọn các khoản Quỹ tự nguyện -->
+                <VBox spacing="6.0" prefWidth="330.0" minWidth="300.0" styleClass="card">
+                    <Label text="Quỹ tự nguyện (khi sinh hóa đơn)" styleClass="section-title" />
+                    <Label text="Chỉ tính vào hóa đơn khi được tích chọn:"
+                           style="-fx-text-fill: #64748B; -fx-font-size: 12px;" wrapText="true" />
+                    <ScrollPane fitToWidth="true" prefHeight="125.0" VBox.vgrow="ALWAYS"
+                                style="-fx-background-color: transparent; -fx-background: #FFFFFF;">
+                        <VBox fx:id="boxTuNguyenList" spacing="8.0" style="-fx-padding: 4px;" />
+                    </ScrollPane>
+                </VBox>
+            </HBox>
+        </VBox>
+    </Tab>
+
+</TabPane>
