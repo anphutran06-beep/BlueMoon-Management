@@ -8,10 +8,13 @@ import javafx.stage.Stage;
 public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
-        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("/fxml/MainLayout.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 1200, 720);
-        stage.setTitle("BlueMoon - Hệ thống Quản lý Chung cư");
+        FXMLLoader fxmlLoader = new FXMLLoader(Main.class.getResource("/fxml/LoginView.fxml"));
+        Scene scene = new Scene(fxmlLoader.load(), 920, 620);
+        stage.setTitle("BlueMoon - Đăng nhập hệ thống");
+        stage.setMinWidth(420);
+        stage.setMinHeight(580);
         stage.setScene(scene);
+        stage.centerOnScreen();
         stage.show();
     }
 

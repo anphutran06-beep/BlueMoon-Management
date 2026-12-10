@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<TabPane fx:id="tabPaneTaiKhoan"
+         xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="vn.bluemoon.controller.TaiKhoanController"
+         stylesheets="@../css/style.css"
+         tabClosingPolicy="UNAVAILABLE">
+
+    <!-- TAB 1: QUẢN TRỊ TÀI KHOẢN (CHỈ DÀNH CHO ADMIN - FT-11 & FT-09) -->
+    <Tab fx:id="tabQuanLyTaiKhoan" text="FT-11: Quản lý Tài khoản (Admin)">
+        <VBox spacing="12.0" styleClass="content-pane">
+            <!-- Thanh tìm kiếm & lọc -->
+            <HBox spacing="10.0" alignment="CENTER_LEFT" styleClass="card">
+                <TextField fx:id="txtTimKiem" promptText="Tìm theo tên đăng nhập, họ tên, SĐT, phòng..."
+                           HBox.hgrow="ALWAYS" onAction="#handleTimKiem"/>
+                <ComboBox fx:id="cbLocVaiTro" prefWidth="140.0"/>
+                <ComboBox fx:id="cbLocTrangThai" prefWidth="140.0"/>
+                <Button text="Tìm kiếm" onAction="#handleTimKiem" styleClass="btn-primary"/>
+                <Button text="Làm mới" onAction="#handleLamMoiBang" styleClass="btn-secondary"/>
+            </HBox>
+
+            <HBox spacing="14.0" VBox.vgrow="ALWAYS">
+                <!-- Bảng danh sách tài khoản -->
+                <TableView fx:id="tblTaiKhoan" HBox.hgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colMaTK" text="Mã TK" prefWidth="60.0"/>
+                        <TableColumn fx:id="colTenDangNhap" text="Tên đăng nhập" prefWidth="125.0"/>
+                        <TableColumn fx:id="colHoTen" text="Họ tên" prefWidth="165.0"/>
+                        <TableColumn fx:id="colSoDienThoai" text="SĐT" prefWidth="105.0"/>
+                        <TableColumn fx:id="colVaiTro" text="Vai trò" prefWidth="95.0"/>
+                        <TableColumn fx:id="colPhong" text="Phòng" prefWidth="75.0"/>
+                        <TableColumn fx:id="colTrangThai" text="Trạng thái" prefWidth="105.0"/>
+                        <TableColumn fx:id="colNgayTao" text="Ngày tạo" prefWidth="130.0"/>
+                    </columns>
+                </TableView>
+
+                <!-- Form thao tác tài khoản -->
+                <ScrollPane fitToWidth="true" prefWidth="350.0" minWidth="330.0"
+                            style="-fx-background-color: transparent; -fx-background: transparent;">
+                    <VBox spacing="10.0" styleClass="card">
+                        <Label fx:id="lblFormTitle" text="Cấp / Cập nhật tài khoản" styleClass="section-title"/>
+                        <Label fx:id="lblSelectedAccount" text="Chế độ: Tạo tài khoản mới" textFill="#64748B">
+                            <font><Font size="12.0"/></font>
+                        </Label>
+
+                        <VBox spacing="4.0">
+                            <Label text="Tên đăng nhập *" styleClass="label-field"/>
+                            <TextField fx:id="txtTenDangNhap" promptText="VD: cudan_p202"/>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Mật khẩu (khi cấp mới / đặt lại)" styleClass="label-field"/>
+                            <PasswordField fx:id="txtMatKhau" promptText="Tối thiểu 6 ký tự"/>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Họ và tên *" styleClass="label-field"/>
+                            <TextField fx:id="txtHoTen" promptText="Nhập họ và tên"/>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Số điện thoại" styleClass="label-field"/>
+                            <TextField fx:id="txtSoDienThoai" promptText="VD: 0912345678"/>
+                        </VBox>
+
+                        <VBox spacing="4.0">
+                            <Label text="Vai trò (RBAC) *" styleClass="label-field"/>
+                            <ComboBox fx:id="cbVaiTro" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <VBox fx:id="boxNhanKhauLink" spacing="4.0">
+                            <Label text="Liên kết cư dân (khi chọn CU_DAN)" styleClass="label-field"/>
+                            <ComboBox fx:id="cbNhanKhauChuaTK" maxWidth="Infinity"
+                                      promptText="Chọn cư dân chưa có tài khoản..."/>
+                        </VBox>
+
+                        <Separator/>
+
+                        <HBox spacing="8.0">
+                            <Button fx:id="btnCapTaiKhoan" text="+ Cấp mới" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                    onAction="#handleCapTaiKhoan" styleClass="btn-success"/>
+                            <Button fx:id="btnCapNhat" text="Lưu sửa" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                    onAction="#handleCapNhatTaiKhoan" styleClass="btn-primary"/>
+                        </HBox>
+
+                        <HBox spacing="8.0">
+                            <Button fx:id="btnKhoaMoKhoa" text="Khóa / Mở khóa" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                    onAction="#handleKhoaMoKhoa" styleClass="btn-danger"/>
+                            <Button fx:id="btnDatLaiMatKhau" text="Đặt lại MK" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                    onAction="#handleDatLaiMatKhau" styleClass="btn-secondary"/>
+                        </HBox>
+
+                        <HBox spacing="8.0">
+                            <Button fx:id="btnGanNhanKhau" text="Gán cư dân cho TK" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                                    onAction="#handleGanNhanKhau" styleClass="btn-secondary"/>
+                            <Button text="Xóa form" onAction="#handleXoaForm" styleClass="btn-secondary"/>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </HBox>
+        </VBox>
+    </Tab>
+
+    <!-- TAB 2: ĐỔI MẬT KHẨU CÁ NHÂN (MỌI VAI TRÒ ĐỀU DÙNG ĐƯỢC) -->
+    <Tab fx:id="tabDoiMatKhau" text="Thông tin &amp; Đổi mật khẩu">
+        <VBox alignment="TOP_CENTER" spacing="16.0" styleClass="content-pane">
+            <VBox maxWidth="480.0" spacing="12.0" styleClass="card">
+                <Label text="Thông tin phiên đăng nhập" styleClass="section-title"/>
+                <Label fx:id="lblCurrentUser" text="Người dùng: -" style="-fx-font-weight: bold;"/>
+                <Label fx:id="lblCurrentRole" text="Vai trò: -"/>
+                <Label fx:id="lblCurrentRoom" text="Phòng liên kết: -"/>
+
+                <Separator/>
+
+                <Label text="Đổi mật khẩu cá nhân" styleClass="section-title"/>
+
+                <VBox spacing="4.0">
+                    <Label text="Mật khẩu hiện tại *" styleClass="label-field"/>
+                    <PasswordField fx:id="txtMatKhauCu" promptText="Nhập mật khẩu hiện tại"/>
+                </VBox>
+
+                <VBox spacing="4.0">
+                    <Label text="Mật khẩu mới *" styleClass="label-field"/>
+                    <PasswordField fx:id="txtMatKhauMoi" promptText="Tối thiểu 6 ký tự"/>
+                </VBox>
+
+                <VBox spacing="4.0">
+                    <Label text="Xác nhận mật khẩu mới *" styleClass="label-field"/>
+                    <PasswordField fx:id="txtXacNhanMatKhauMoi" promptText="Nhập lại mật khẩu mới"/>
+                </VBox>
+
+                <Label fx:id="lblChangePassMessage" visible="false" managed="false" wrapText="true"/>
+
+                <Button text="Cập nhật mật khẩu" maxWidth="Infinity"
+                        onAction="#handleDoiMatKhau" styleClass="btn-primary"/>
+            </VBox>
+        </VBox>
+    </Tab>
+</TabPane>
