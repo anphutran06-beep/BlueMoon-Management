@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="16.0" styleClass="content-pane"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.NhanKhauController">
+    <padding>
+        <Insets top="16.0" right="16.0" bottom="16.0" left="16.0" />
+    </padding>
+
+    <HBox spacing="12.0" alignment="CENTER_LEFT" styleClass="card">
+        <padding>
+            <Insets top="12.0" right="14.0" bottom="12.0" left="14.0" />
+        </padding>
+        <TextField fx:id="txtSearchNk" promptText="Tìm họ tên, CCCD, SĐT, phòng, số hộ khẩu..."
+                   prefWidth="280.0" onAction="#handleSearchNhanKhau" />
+        <ComboBox fx:id="cbFilterHo" promptText="Lọc theo hộ" prefWidth="220.0" />
+        <CheckBox fx:id="chkOnlyChuHo" text="Chỉ chủ hộ" onAction="#handleSearchNhanKhau" />
+        <Button text="Tìm kiếm" styleClass="btn-secondary" onAction="#handleSearchNhanKhau" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button text="+ Thêm nhân khẩu" styleClass="btn-primary" onAction="#handleAddNhanKhauDialog" />
+    </HBox>
+
+    <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
+        <padding>
+            <Insets top="14.0" right="14.0" bottom="14.0" left="14.0" />
+        </padding>
+        <Label text="Danh sách Nhân khẩu" styleClass="section-title" />
+        <TableView fx:id="tblNhanKhau" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colMaNk" text="Mã NK" prefWidth="75.0" />
+                <TableColumn fx:id="colPhongNk" text="Phòng" prefWidth="90.0" />
+                <TableColumn fx:id="colSoHoKhauNk" text="Số hộ khẩu" prefWidth="130.0" />
+                <TableColumn fx:id="colHoTen" text="Họ và tên" prefWidth="175.0" />
+                <TableColumn fx:id="colCccd" text="CCCD" prefWidth="135.0" />
+                <TableColumn fx:id="colNgaySinh" text="Ngày sinh" prefWidth="110.0" />
+                <TableColumn fx:id="colGioiTinh" text="Giới tính" prefWidth="85.0" />
+                <TableColumn fx:id="colQuanHe" text="Quan hệ chủ hộ" prefWidth="130.0" />
+                <TableColumn fx:id="colChuHoBadge" text="Vai trò" prefWidth="105.0" />
+                <TableColumn fx:id="colSdtNk" text="Số điện thoại" prefWidth="120.0" />
+                <TableColumn fx:id="colDiaChiNk" text="Địa chỉ thường trú" prefWidth="210.0" />
+            </columns>
+        </TableView>
+    </VBox>
+
+    <HBox spacing="10.0" alignment="CENTER_LEFT" styleClass="card">
+        <padding>
+            <Insets top="12.0" right="14.0" bottom="12.0" left="14.0" />
+        </padding>
+        <Label text="Đúp chuột vào dòng hoặc chọn nhân khẩu để thao tác" styleClass="muted-text" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button text="Xuất tạm trú" styleClass="btn-secondary" onAction="#handleExportTamTru" />
+        <Button text="Sửa nhân khẩu" styleClass="btn-secondary" onAction="#handleEditNhanKhauDialog" />
+        <Button text="Xóa nhân khẩu" styleClass="btn-danger" onAction="#handleDeleteNhanKhau" />
+    </HBox>
+
+</VBox>

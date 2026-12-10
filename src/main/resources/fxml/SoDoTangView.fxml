@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="14.0" styleClass="content-pane"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.SoDoTangController">
+    <padding>
+        <Insets top="16.0" right="16.0" bottom="16.0" left="16.0" />
+    </padding>
+
+    <!-- THANH LỌC & LÀM MỚI -->
+    <HBox spacing="12.0" alignment="CENTER_LEFT" styleClass="card">
+        <padding>
+            <Insets top="12.0" right="14.0" bottom="12.0" left="14.0" />
+        </padding>
+        <Label text="Sơ đồ tầng" styleClass="section-title" />
+        <ComboBox fx:id="cbFilterTang" promptText="Tất cả tầng" prefWidth="140.0" />
+        <ComboBox fx:id="cbFilterTrangThai" promptText="Tất cả trạng thái" prefWidth="170.0" />
+        <Button text="Lọc" styleClass="btn-secondary" onAction="#handleFilter" />
+        <Button text="Làm mới" styleClass="btn-secondary" onAction="#handleRefresh" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Label fx:id="lblTongQuan" styleClass="muted-text" />
+    </HBox>
+
+    <!-- VÙNG HIỂN THỊ CÁC TẦNG -->
+    <ScrollPane fx:id="scrollPaneTang" fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="card">
+        <padding>
+            <Insets top="14.0" right="14.0" bottom="14.0" left="14.0" />
+        </padding>
+        <VBox fx:id="containerTang" spacing="18.0" />
+    </ScrollPane>
+
+</VBox>

@@ -4,41 +4,42 @@
 <?import javafx.scene.layout.*?>
 
 <VBox spacing="16.0" styleClass="content-pane" prefWidth="960.0" prefHeight="664.0"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.PhongController">
 
     <!-- 1. THANH TÌM KIẾM & NÚT HÀNH ĐỘNG TRÊN CÙNG -->
     <HBox spacing="12.0" alignment="CENTER_LEFT" styleClass="card">
-        <TextField promptText="Tìm theo mã phòng, số tầng..." prefWidth="260.0" />
-        <ComboBox promptText="Trạng thái phòng" prefWidth="170.0" />
-        <Button text="Tìm kiếm" styleClass="btn-secondary" />
+        <TextField fx:id="txtSearch" promptText="Tìm theo mã phòng, số tầng..." prefWidth="260.0" onAction="#handleSearch" />
+        <ComboBox fx:id="cbFilterTrangThai" promptText="Trạng thái phòng" prefWidth="170.0" />
+        <Button text="Tìm kiếm" styleClass="btn-secondary" onAction="#handleSearch" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button text="Sơ đồ tầng" styleClass="btn-secondary" />
-        <Button text="+ Thêm phòng" styleClass="btn-primary" />
+        <Button text="Sơ đồ tầng" styleClass="btn-secondary" onAction="#handleOpenFloorMap" />
+        <Button text="+ Thêm phòng" styleClass="btn-primary" onAction="#handleAddPhongDialog" />
     </HBox>
 
     <!-- 2. BẢNG DANH SÁCH DỮ LIỆU Ở GIỮA -->
     <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
         <Label text="Danh sách Căn hộ / Phòng" styleClass="section-title" />
-        <TableView VBox.vgrow="ALWAYS">
+        <TableView fx:id="tblPhong" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn text="Mã phòng" prefWidth="120.0" />
-                <TableColumn text="Tầng" prefWidth="90.0" />
-                <TableColumn text="Diện tích (m²)" prefWidth="130.0" />
-                <TableColumn text="Giá thuê cơ bản" prefWidth="160.0" />
-                <TableColumn text="Trạng thái" prefWidth="150.0" />
-                <TableColumn text="Ghi chú" prefWidth="240.0" />
+                <TableColumn fx:id="colMaPhong" text="Mã phòng" prefWidth="120.0" />
+                <TableColumn fx:id="colTang" text="Tầng" prefWidth="90.0" />
+                <TableColumn fx:id="colDienTich" text="Diện tích (m²)" prefWidth="130.0" />
+                <TableColumn fx:id="colGiaCoBan" text="Giá thuê cơ bản" prefWidth="160.0" />
+                <TableColumn fx:id="colTrangThai" text="Trạng thái" prefWidth="150.0" />
+                <TableColumn fx:id="colGhiChu" text="Ghi chú" prefWidth="240.0" />
             </columns>
         </TableView>
     </VBox>
 
     <!-- 3. FORM THAO TÁC NHANH PHÍA DƯỚI -->
     <HBox spacing="12.0" alignment="CENTER_LEFT" styleClass="card">
-        <TextField promptText="Số phòng (VD: P101)" prefWidth="150.0" />
-        <TextField promptText="Diện tích (m²)" prefWidth="130.0" />
-        <ComboBox promptText="Trạng thái" prefWidth="150.0" />
+        <TextField fx:id="txtSoPhong" promptText="Số phòng (VD: P101)" prefWidth="150.0" />
+        <TextField fx:id="txtDienTich" promptText="Diện tích (m²)" prefWidth="130.0" />
+        <ComboBox fx:id="cbTrangThai" promptText="Trạng thái" prefWidth="150.0" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button text="Lưu cập nhật" styleClass="btn-success" />
-        <Button text="Xóa phòng" styleClass="btn-danger" />
+        <Button text="Lưu cập nhật" styleClass="btn-success" onAction="#handleSaveUpdate" />
+        <Button text="Xóa phòng" styleClass="btn-danger" onAction="#handleDeletePhong" />
     </HBox>
 
 </VBox>

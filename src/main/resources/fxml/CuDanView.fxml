@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="16.0" styleClass="content-pane" prefWidth="960.0" prefHeight="664.0"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.HoGiaDinhController">
+
+    <!-- 1. THANH TÌM KIẾM & NÚT HÀNH ĐỘNG TRÊN CÙNG -->
+    <HBox spacing="12.0" alignment="CENTER_LEFT" styleClass="card">
+        <TextField fx:id="txtSearch" promptText="Tìm mã hộ, phòng, số hộ khẩu, chủ hộ, SĐT..."
+                   prefWidth="290.0" onAction="#handleSearch" />
+        <ComboBox fx:id="cbFilterTrangThai" promptText="Trạng thái hộ" prefWidth="165.0" />
+        <Button text="Tìm kiếm" styleClass="btn-secondary" onAction="#handleSearch" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button text="Nhân khẩu" styleClass="btn-secondary" onAction="#handleOpenNhanKhauWindow" />
+        <Button text="+ Thêm hộ gia đình" styleClass="btn-primary" onAction="#handleAddHoDialog" />
+    </HBox>
+
+    <!-- 2. BẢNG DANH SÁCH HỘ GIA ĐÌNH Ở GIỮA -->
+    <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
+        <Label text="Danh sách Hộ gia đình" styleClass="section-title" />
+        <TableView fx:id="tblHoGiaDinh" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colMaHo" text="Mã hộ" prefWidth="80.0" />
+                <TableColumn fx:id="colMaPhong" text="Phòng" prefWidth="95.0" />
+                <TableColumn fx:id="colSoHoKhau" text="Số hộ khẩu" prefWidth="135.0" />
+                <TableColumn fx:id="colChuHo" text="Chủ hộ" prefWidth="175.0" />
+                <TableColumn fx:id="colSdtChuHo" text="SĐT chủ hộ" prefWidth="125.0" />
+                <TableColumn fx:id="colNgayDangKy" text="Ngày đăng ký" prefWidth="120.0" />
+                <TableColumn fx:id="colTrangThaiHo" text="Trạng thái" prefWidth="125.0" />
+                <TableColumn fx:id="colGhiChu" text="Ghi chú" prefWidth="180.0" />
+            </columns>
+        </TableView>
+    </VBox>
+
+    <!-- 3. FORM THAO TÁC NHANH & SỬA CHI TIẾT PHÍA DƯỚI -->
+    <HBox spacing="10.0" alignment="CENTER_LEFT" styleClass="card">
+        <ComboBox fx:id="cbMaPhongQuick" promptText="Phòng" prefWidth="115.0" />
+        <TextField fx:id="txtSoHoKhauQuick" promptText="Số hộ khẩu" prefWidth="140.0" />
+        <ComboBox fx:id="cbTrangThaiHoQuick" promptText="Trạng thái" prefWidth="135.0" />
+        <CheckBox fx:id="chkSyncPhongQuick" text="Tự đồng bộ trạng thái phòng" selected="true" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button text="Sửa chi tiết" styleClass="btn-secondary" onAction="#handleEditHoDialog" />
+        <Button text="Lưu cập nhật" styleClass="btn-success" onAction="#handleSaveQuickUpdate" />
+        <Button text="Xóa hộ" styleClass="btn-danger" onAction="#handleDeleteHo" />
+    </HBox>
+
+</VBox>
