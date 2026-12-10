@@ -5,9 +5,13 @@ import vn.bluemoon.model.ChiTietHoaDonItem;
 import vn.bluemoon.model.HoaDonSummary;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class HoaDonRepository {
 
@@ -193,5 +197,199 @@ public class HoaDonRepository {
             item.setNgayTao(ngayTao.toLocalDateTime());
         }
         return item;
+    }
+
+    // ==================== PHẦN BỔ SUNG CHO FT-04 (SINH HÓA ĐƠN) ====================
+
+    public boolean existsByHoAndKy(int maHo, int thang, int nam) throws SQLException {
+        String sql = "SELECT 1 FROM HoaDon WHERE MaHo = ? AND Thang = ? AND Nam = ?";
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, maHo);
+            ps.setInt(2, thang);
+            ps.setInt(3, nam);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public HoaDonSummary findByHoAndKy(int maHo, int thang, int nam) throws SQLException {
+        String sql = BASE_INVOICE_SELECT + " WHERE hd.MaHo = ? AND hd.Thang = ? AND hd.Nam = ?";
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, maHo);
+            ps.setInt(2, thang);
+            ps.setInt(3, nam);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapSummary(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Tạo mới hóa đơn (OUTPUT INSERTED.MaHD) hoặc cập nhật lại hóa đơn đang ở trạng thái
+     * 'Chưa thanh toán' cùng toàn bộ ChiTietHoaDon trong một transaction.
+     *
+     * @return MaHD của hóa đơn vừa tạo hoặc cập nhật.
+     */
+    public int saveOrUpdateHoaDon(
+            int maHo, int thang, int nam, LocalDate hanChot, List<ChiTietHoaDonItem> chiTietItems)
+            throws SQLException {
+        try (Connection conn = DatabaseConfig.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                int maHD = saveOrUpdateHoaDon(conn, maHo, thang, nam, hanChot, chiTietItems);
+                conn.commit();
+                return maHD;
+            } catch (Exception ex) {
+                conn.rollback();
+                if (ex instanceof SQLException sqlEx) {
+                    throw sqlEx;
+                }
+                if (ex instanceof RuntimeException runEx) {
+                    throw runEx;
+                }
+                throw new SQLException(ex);
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
+    }
+
+    /**
+     * Phiên bản dùng chung Connection để gộp vào transaction lớn hơn (ví dụ lưu chỉ số + sinh hóa đơn).
+     */
+    public int saveOrUpdateHoaDon(
+            Connection conn, int maHo, int thang, int nam, LocalDate hanChot, List<ChiTietHoaDonItem> chiTietItems)
+            throws SQLException {
+        if (maHo <= 0) {
+            throw new IllegalArgumentException("Mã hộ gia đình không hợp lệ.");
+        }
+        if (thang < 1 || thang > 12 || nam < 2000) {
+            throw new IllegalArgumentException("Kỳ hóa đơn (Tháng/Năm) không hợp lệ.");
+        }
+        if (hanChot == null) {
+            throw new IllegalArgumentException("Hạn chót thanh toán không được để trống.");
+        }
+        if (chiTietItems == null || chiTietItems.isEmpty()) {
+            throw new IllegalArgumentException("Hóa đơn phải có ít nhất một khoản thu chi tiết.");
+        }
+
+        Set<Integer> seenKhoanThu = new HashSet<>();
+        BigDecimal tongTien = BigDecimal.ZERO;
+        for (ChiTietHoaDonItem item : chiTietItems) {
+            if (item == null || item.getMaKhoanThu() <= 0) {
+                throw new IllegalArgumentException("Khoản thu chi tiết không hợp lệ.");
+            }
+            if (!seenKhoanThu.add(item.getMaKhoanThu())) {
+                throw new IllegalArgumentException("Trùng khoản thu #" + item.getMaKhoanThu() + " trong cùng hóa đơn.");
+            }
+            BigDecimal soLuong = item.getSoLuong() != null ? item.getSoLuong() : BigDecimal.ZERO;
+            BigDecimal donGia = item.getDonGiaApDung() != null ? item.getDonGiaApDung() : BigDecimal.ZERO;
+            if (soLuong.compareTo(BigDecimal.ZERO) < 0 || donGia.compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException("Số lượng và đơn giá áp dụng phải >= 0.");
+            }
+            BigDecimal thanhTien = item.getThanhTien() != null
+                    ? item.getThanhTien().setScale(2, RoundingMode.HALF_UP)
+                    : soLuong.multiply(donGia).setScale(2, RoundingMode.HALF_UP);
+            if (thanhTien.compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException("Thành tiền không được âm.");
+            }
+            item.setSoLuong(soLuong.setScale(3, RoundingMode.HALF_UP));
+            item.setDonGiaApDung(donGia.setScale(2, RoundingMode.HALF_UP));
+            item.setThanhTien(thanhTien);
+            tongTien = tongTien.add(thanhTien);
+        }
+        tongTien = tongTien.setScale(2, RoundingMode.HALF_UP);
+
+        String findExistingSql = "SELECT MaHD, TrangThai FROM HoaDon WHERE MaHo = ? AND Thang = ? AND Nam = ?";
+        String checkPaidSql = "SELECT 1 FROM ThanhToan WHERE MaHD = ? AND TrangThai = N'Thành công'";
+        String insertHoaDonSql = """
+                INSERT INTO HoaDon (MaHo, Thang, Nam, TongTien, TrangThai, HanChot)
+                OUTPUT INSERTED.MaHD
+                VALUES (?, ?, ?, ?, N'Chưa thanh toán', ?)
+                """;
+        String deleteDetailsSql = "DELETE FROM ChiTietHoaDon WHERE MaHD = ?";
+        String updateHoaDonSql = "UPDATE HoaDon SET TongTien = ?, HanChot = ? WHERE MaHD = ?";
+        String insertDetailSql = """
+                INSERT INTO ChiTietHoaDon (MaHD, MaKhoanThu, SoLuong, DonGiaApDung, ThanhTien)
+                VALUES (?, ?, ?, ?, ?)
+                """;
+
+        Integer existingMaHD = null;
+        String existingStatus = null;
+        try (PreparedStatement ps = conn.prepareStatement(findExistingSql)) {
+            ps.setInt(1, maHo);
+            ps.setInt(2, thang);
+            ps.setInt(3, nam);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    existingMaHD = rs.getInt("MaHD");
+                    existingStatus = rs.getString("TrangThai");
+                }
+            }
+        }
+
+        int maHD;
+        if (existingMaHD == null) {
+            try (PreparedStatement ps = conn.prepareStatement(insertHoaDonSql)) {
+                ps.setInt(1, maHo);
+                ps.setInt(2, thang);
+                ps.setInt(3, nam);
+                ps.setBigDecimal(4, tongTien);
+                ps.setDate(5, Date.valueOf(hanChot));
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new SQLException("Không lấy được MaHD sau khi tạo hóa đơn.");
+                    }
+                    maHD = rs.getInt(1);
+                }
+            }
+        } else {
+            if (!"Chưa thanh toán".equals(existingStatus)) {
+                throw new IllegalStateException(
+                        "Hóa đơn #" + existingMaHD + " kỳ " + String.format("%02d/%d", thang, nam)
+                                + " đang ở trạng thái '" + existingStatus + "', không thể tạo lại.");
+            }
+            try (PreparedStatement ps = conn.prepareStatement(checkPaidSql)) {
+                ps.setInt(1, existingMaHD);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        throw new IllegalStateException(
+                                "Hóa đơn #" + existingMaHD + " đã có giao dịch thanh toán thành công, không thể ghi đè.");
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(deleteDetailsSql)) {
+                ps.setInt(1, existingMaHD);
+                ps.executeUpdate();
+            }
+            try (PreparedStatement ps = conn.prepareStatement(updateHoaDonSql)) {
+                ps.setBigDecimal(1, tongTien);
+                ps.setDate(2, Date.valueOf(hanChot));
+                ps.setInt(3, existingMaHD);
+                ps.executeUpdate();
+            }
+            maHD = existingMaHD;
+        }
+
+        try (PreparedStatement ps = conn.prepareStatement(insertDetailSql)) {
+            for (ChiTietHoaDonItem item : chiTietItems) {
+                ps.setInt(1, maHD);
+                ps.setInt(2, item.getMaKhoanThu());
+                ps.setBigDecimal(3, item.getSoLuong());
+                ps.setBigDecimal(4, item.getDonGiaApDung());
+                ps.setBigDecimal(5, item.getThanhTien());
+                ps.addBatch();
+                item.setMaHD(maHD);
+            }
+            ps.executeBatch();
+        }
+
+        return maHD;
     }
 }
