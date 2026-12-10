@@ -36,6 +36,21 @@
             <artifactId>mssql-jdbc</artifactId>
             <version>13.6.2.jre11</version>
         </dependency>
+
+        <!-- BCrypt: ma hoa mat khau (FT-11) -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
+
+        <!-- JUnit 5: kiem thu don vi -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

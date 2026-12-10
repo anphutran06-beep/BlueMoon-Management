@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefWidth="410.0" prefHeight="690.0" spacing="0.0"
+      style="-fx-background-color: #F8FAFC;"
+      stylesheets="@../css/style.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.ChiTietHoaDonMobileController">
+
+    <!-- Mobile Top App Bar -->
+    <HBox alignment="CENTER_LEFT" spacing="10.0"
+          style="-fx-background-color: #1E293B; -fx-padding: 14 16;">
+        <Label fx:id="lblHeaderTitle" text="Chi tiết hóa đơn" textFill="WHITE" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+            <font><Font name="System Bold" size="16.0"/></font>
+        </Label>
+        <Button text="✕ Đóng" onAction="#handleClose"
+                style="-fx-background-color: #334155; -fx-text-fill: white; -fx-background-radius: 6px; -fx-padding: 6 12; -fx-cursor: hand;"/>
+    </HBox>
+
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color: transparent; -fx-background: #F8FAFC;">
+        <VBox spacing="12.0">
+            <padding>
+                <Insets top="14.0" right="14.0" bottom="18.0" left="14.0"/>
+            </padding>
+
+            <!-- Card 1: Thông tin chung -->
+            <VBox spacing="8.0" styleClass="mobile-summary-card">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label fx:id="lblKyHoaDon" text="Kỳ 11/2026" textFill="WHITE" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                        <font><Font name="System Bold" size="18.0"/></font>
+                    </Label>
+                    <Label fx:id="lblTrangThaiBadge" text="Đã thanh toán" styleClass="badge-pill, badge-paid"/>
+                </HBox>
+                <Label fx:id="lblPhongChuHo" text="Phòng P101 • Nguyễn Văn Hùng" textFill="#CBD5E1" wrapText="true">
+                    <font><Font size="13.0"/></font>
+                </Label>
+                <Label fx:id="lblHanChot" text="Hạn thanh toán: 10/12/2026" textFill="#94A3B8">
+                    <font><Font size="12.0"/></font>
+                </Label>
+                <Separator opacity="0.2"/>
+                <HBox spacing="10.0">
+                    <VBox HBox.hgrow="ALWAYS" spacing="2.0">
+                        <Label text="Tổng hóa đơn" textFill="#94A3B8"><font><Font size="11.0"/></font></Label>
+                        <Label fx:id="lblTongTien" text="0 VNĐ" textFill="WHITE">
+                            <font><Font name="System Bold" size="15.0"/></font>
+                        </Label>
+                    </VBox>
+                    <VBox HBox.hgrow="ALWAYS" spacing="2.0">
+                        <Label text="Đã thanh toán" textFill="#94A3B8"><font><Font size="11.0"/></font></Label>
+                        <Label fx:id="lblDaThanhToan" text="0 VNĐ" textFill="#4ADE80">
+                            <font><Font name="System Bold" size="15.0"/></font>
+                        </Label>
+                    </VBox>
+                    <VBox HBox.hgrow="ALWAYS" spacing="2.0">
+                        <Label text="Còn nợ" textFill="#94A3B8"><font><Font size="11.0"/></font></Label>
+                        <Label fx:id="lblConNo" text="0 VNĐ" textFill="#FBBF24">
+                            <font><Font name="System Bold" size="15.0"/></font>
+                        </Label>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <!-- Card 2: Chỉ số điện nước -->
+            <VBox fx:id="boxChiSoDienNuoc" spacing="8.0" styleClass="mobile-card">
+                <Label text="⚡ Chỉ số điện &amp; nước kỳ này" styleClass="label-field"/>
+                <Label fx:id="lblDienChiSo" text="Điện: -" textFill="#334155" wrapText="true"/>
+                <Label fx:id="lblNuocChiSo" text="Nước: -" textFill="#334155" wrapText="true"/>
+                <Label fx:id="lblNgayChot" text="Ngày chốt: -" textFill="#64748B">
+                    <font><Font size="11.0"/></font>
+                </Label>
+            </VBox>
+
+            <!-- Card 3: Chi tiết các khoản thu -->
+            <VBox spacing="10.0" styleClass="mobile-card">
+                <Label text="📋 Chi tiết các khoản thu" styleClass="label-field"/>
+                <VBox fx:id="boxKhoanThuList" spacing="8.0"/>
+            </VBox>
+
+            <!-- Card 4: Lịch sử giao dịch của hóa đơn -->
+            <VBox spacing="10.0" styleClass="mobile-card">
+                <Label text="💳 Giao dịch thanh toán" styleClass="label-field"/>
+                <VBox fx:id="boxThanhToanList" spacing="8.0"/>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>
