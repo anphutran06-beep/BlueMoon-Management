@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane tabClosingPolicy="UNAVAILABLE" prefWidth="960.0" prefHeight="664.0"
+         xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="vn.bluemoon.controller.ThuTienController">
+
+    <!-- ==================== TAB 1: FT-05 THU TIỀN & BIÊN LAI ==================== -->
+    <Tab text="Thu tiền &amp; Biên lai (FT-05)">
+        <VBox spacing="12.0" styleClass="content-pane">
+
+            <!-- Thanh tìm kiếm & lọc hóa đơn -->
+            <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="card">
+                <TextField fx:id="txtSearchInvoice" promptText="Tìm phòng, chủ hộ, mã HĐ..." prefWidth="190.0" HBox.hgrow="SOMETIMES" />
+                <ComboBox fx:id="cbFilterMonth" promptText="Tháng" prefWidth="115.0" minWidth="-Infinity" />
+                <ComboBox fx:id="cbFilterYear" promptText="Năm" prefWidth="115.0" minWidth="-Infinity" />
+                <ComboBox fx:id="cbFilterStatus" promptText="Trạng thái" prefWidth="155.0" minWidth="-Infinity" />
+                <Button text="Tìm kiếm" onAction="#handleSearchInvoices" styleClass="btn-primary" minWidth="-Infinity" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="Cập nhật quá hạn" onAction="#handleSyncOverdue" styleClass="btn-secondary" minWidth="-Infinity" />
+            </HBox>
+
+            <!-- Bảng danh sách hóa đơn -->
+            <VBox spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <Label text="Danh sách Hóa đơn" styleClass="section-title" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblInvoiceCount" text="0 hóa đơn" style="-fx-text-fill: #64748B;" />
+                </HBox>
+                <TableView fx:id="tblInvoices" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colHdId" text="Mã HĐ" prefWidth="70.0" />
+                        <TableColumn fx:id="colHdPhong" text="Phòng" prefWidth="80.0" />
+                        <TableColumn fx:id="colHdChuHo" text="Chủ hộ" prefWidth="165.0" />
+                        <TableColumn fx:id="colHdKy" text="Kỳ" prefWidth="80.0" />
+                        <TableColumn fx:id="colHdTongTien" text="Tổng tiền" prefWidth="120.0" />
+                        <TableColumn fx:id="colHdDaThu" text="Đã thu" prefWidth="120.0" />
+                        <TableColumn fx:id="colHdConNo" text="Còn nợ" prefWidth="120.0" />
+                        <TableColumn fx:id="colHdHanChot" text="Hạn chót" prefWidth="100.0" />
+                        <TableColumn fx:id="colHdTrangThai" text="Trạng thái" prefWidth="140.0" />
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <!-- Khu vực dưới: Chi tiết / Lịch sử + Form xác nhận thu tiền -->
+            <HBox spacing="12.0" prefHeight="250.0">
+                <!-- Chi tiết khoản thu & Lịch sử thanh toán -->
+                <TabPane tabClosingPolicy="UNAVAILABLE" HBox.hgrow="ALWAYS" styleClass="card">
+                    <Tab text="Chi tiết khoản thu">
+                        <TableView fx:id="tblDetails">
+                            <columns>
+                                <TableColumn fx:id="colCtTen" text="Khoản thu" prefWidth="210.0" />
+                                <TableColumn fx:id="colCtSoLuong" text="Số lượng" prefWidth="90.0" />
+                                <TableColumn fx:id="colCtDonGia" text="Đơn giá" prefWidth="110.0" />
+                                <TableColumn fx:id="colCtThanhTien" text="Thành tiền" prefWidth="120.0" />
+                            </columns>
+                        </TableView>
+                    </Tab>
+                    <Tab text="Lịch sử thanh toán">
+                        <TableView fx:id="tblPaymentHistory">
+                            <columns>
+                                <TableColumn fx:id="colTtId" text="Mã TT" prefWidth="70.0" />
+                                <TableColumn fx:id="colTtSoTien" text="Số tiền" prefWidth="120.0" />
+                                <TableColumn fx:id="colTtHinhThuc" text="Hình thức" prefWidth="110.0" />
+                                <TableColumn fx:id="colTtMaGd" text="Mã GD" prefWidth="120.0" />
+                                <TableColumn fx:id="colTtNgay" text="Thời gian" prefWidth="135.0" />
+                            </columns>
+                        </TableView>
+                    </Tab>
+                </TabPane>
+
+                <!-- Form xác nhận thu tiền -->
+                <VBox spacing="10.0" prefWidth="360.0" styleClass="card">
+                    <Label text="Xác nhận thu tiền" styleClass="section-title" />
+                    <Label fx:id="lblSelectedInvoice" text="Chưa chọn hóa đơn"
+                           style="-fx-text-fill: #2563EB; -fx-font-weight: bold;" />
+
+                    <GridPane hgap="10.0" vgap="8.0">
+                        <columnConstraints>
+                            <ColumnConstraints prefWidth="105.0" />
+                            <ColumnConstraints hgrow="ALWAYS" />
+                        </columnConstraints>
+                        <Label text="Số tiền thu:" styleClass="label-field" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                        <TextField fx:id="txtSoTienThu" promptText="VNĐ" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+
+                        <Label text="Hình thức:" styleClass="label-field" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                        <ComboBox fx:id="cbHinhThuc" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+
+                        <Label text="Mã giao dịch:" styleClass="label-field" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                        <TextField fx:id="txtMaGiaoDich" promptText="Bắt buộc nếu chuyển khoản"
+                                   GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                    </GridPane>
+
+                    <Region VBox.vgrow="ALWAYS" />
+                    <HBox spacing="10.0" alignment="CENTER_RIGHT">
+                        <Button fx:id="btnExportReceipt" text="Xuất biên lai" onAction="#handleExportReceipt"
+                                styleClass="btn-secondary" />
+                        <Button fx:id="btnConfirmPayment" text="Xác nhận thu tiền" onAction="#handleConfirmPayment"
+                                styleClass="btn-success" />
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </Tab>
+
+    <!-- ==================== TAB 2: FT-08 BÁO CÁO & NỢ QUÁ HẠN ==================== -->
+    <Tab text="Báo cáo doanh thu &amp; Nợ quá hạn (FT-08)">
+        <VBox spacing="12.0" styleClass="content-pane">
+
+            <!-- Bộ lọc & xuất báo cáo -->
+            <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="card">
+                <Label text="Năm:" styleClass="label-field" minWidth="-Infinity" />
+                <ComboBox fx:id="cbReportYear" prefWidth="105.0" minWidth="-Infinity" />
+                <TextField fx:id="txtReportSearch" promptText="Lọc phòng / chủ hộ..." prefWidth="150.0" HBox.hgrow="SOMETIMES" />
+                <CheckBox fx:id="chkOnlyOverdue" text="Chỉ quá hạn" minWidth="-Infinity" />
+                <Button text="Tải" onAction="#handleLoadReports" styleClass="btn-primary" minWidth="-Infinity" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="Xuất doanh thu" onAction="#handleExportRevenueCsv" styleClass="btn-secondary" minWidth="-Infinity" />
+                <Button text="Xuất DS nợ" onAction="#handleExportOverdueCsv" styleClass="btn-danger" minWidth="-Infinity" />
+            </HBox>
+
+            <!-- 4 Thẻ KPI tổng hợp -->
+            <HBox spacing="12.0">
+                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Tổng doanh thu năm" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+                    <Label fx:id="lblKpiTotalRevenue" text="0 đ"
+                           style="-fx-text-fill: #2563EB; -fx-font-size: 20px; -fx-font-weight: bold;" />
+                </VBox>
+                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Thu bằng Tiền mặt" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+                    <Label fx:id="lblKpiCash" text="0 đ"
+                           style="-fx-text-fill: #16A34A; -fx-font-size: 20px; -fx-font-weight: bold;" />
+                </VBox>
+                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Thu Chuyển khoản" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+                    <Label fx:id="lblKpiTransfer" text="0 đ"
+                           style="-fx-text-fill: #0284C7; -fx-font-size: 20px; -fx-font-weight: bold;" />
+                </VBox>
+                <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <Label text="Tổng công nợ chưa thu" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+                    <Label fx:id="lblKpiTotalDebt" text="0 đ"
+                           style="-fx-text-fill: #DC2626; -fx-font-size: 20px; -fx-font-weight: bold;" />
+                </VBox>
+            </HBox>
+
+            <!-- Biểu đồ + Bảng doanh thu & Danh sách nợ -->
+            <HBox spacing="12.0" VBox.vgrow="ALWAYS">
+                <VBox spacing="10.0" styleClass="card" prefWidth="440.0">
+                    <Label text="Doanh thu theo tháng" styleClass="section-title" />
+                    <BarChart fx:id="chartRevenue" prefHeight="220.0" animated="false">
+                        <xAxis>
+                            <CategoryAxis label="Tháng" />
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis label="VNĐ" />
+                        </yAxis>
+                    </BarChart>
+                    <TableView fx:id="tblMonthlyRevenue" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colRevThang" text="Tháng" prefWidth="80.0" />
+                            <TableColumn fx:id="colRevTienMat" text="Tiền mặt" prefWidth="110.0" />
+                            <TableColumn fx:id="colRevChuyenKhoan" text="Chuyển khoản" prefWidth="115.0" />
+                            <TableColumn fx:id="colRevTong" text="Tổng thu" prefWidth="115.0" />
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Danh sách hộ còn nợ / quá hạn" styleClass="section-title" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblOverdueCount" text="0 hóa đơn" style="-fx-text-fill: #DC2626;" />
+                    </HBox>
+                    <TableView fx:id="tblOverdue" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colNoPhong" text="Phòng" prefWidth="70.0" />
+                            <TableColumn fx:id="colNoChuHo" text="Chủ hộ" prefWidth="140.0" />
+                            <TableColumn fx:id="colNoSdt" text="SĐT" prefWidth="95.0" />
+                            <TableColumn fx:id="colNoKy" text="Kỳ" prefWidth="70.0" />
+                            <TableColumn fx:id="colNoConNo" text="Còn nợ" prefWidth="110.0" />
+                            <TableColumn fx:id="colNoHanChot" text="Hạn chót" prefWidth="95.0" />
+                            <TableColumn fx:id="colNoQuaHan" text="Quá hạn" prefWidth="75.0" />
+                            <TableColumn fx:id="colNoTrangThai" text="Trạng thái" prefWidth="125.0" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </HBox>
+        </VBox>
+    </Tab>
+
+</TabPane>
