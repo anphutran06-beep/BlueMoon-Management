@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox spacing="12.0" styleClass="content-pane"
+      stylesheets="@../css/style.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.CongCuDanController">
+
+    <!-- Thanh điều khiển chế độ Mobile / Làm mới -->
+    <HBox fx:id="boxPortalToolbar" spacing="10.0" alignment="CENTER_LEFT" styleClass="card">
+        <Label text="📱 Cổng Cư Dân (Tương thích Mobile)" styleClass="section-title"
+               HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Button fx:id="btnToggleViewport" text="🖥 Mở rộng toàn chiều ngang"
+                onAction="#handleToggleViewport" styleClass="btn-secondary"/>
+        <Button fx:id="btnOpenPhoneWindow" text="📲 Mở cửa sổ Điện thoại (400×760)"
+                onAction="#handleOpenMobileWindow" styleClass="btn-primary"/>
+        <Button text="↻ Làm mới" onAction="#handleReload" styleClass="btn-secondary"/>
+    </HBox>
+
+    <!-- Khung hiển thị cuộn dọc tương thích màn hình điện thoại -->
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS"
+                style="-fx-background-color: transparent; -fx-background: #F1F5F9;">
+        <VBox alignment="TOP_CENTER" style="-fx-background-color: #F1F5F9;">
+            <padding>
+                <Insets top="8.0" right="8.0" bottom="18.0" left="8.0"/>
+            </padding>
+
+            <!-- Container giả lập màn hình mobile (420px mặc định, hoặc co giãn theo thiết bị) -->
+            <VBox fx:id="mobileViewportContainer" maxWidth="420.0" spacing="14.0" styleClass="mobile-viewport">
+
+                <!-- Thẻ tóm tắt căn hộ & công nợ -->
+                <VBox spacing="8.0" styleClass="mobile-summary-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <Label fx:id="lblPhongTitle" text="Căn hộ: -" textFill="WHITE"
+                               HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                            <font><Font name="System Bold" size="18.0"/></font>
+                        </Label>
+                        <Label fx:id="lblVaiTroBadge" text="CƯ DÂN"
+                               style="-fx-background-color: #2563EB; -fx-text-fill: white; -fx-padding: 3 10; -fx-background-radius: 12px; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                    </HBox>
+
+                    <Label fx:id="lblChuHoInfo" text="Xin chào!" textFill="#E2E8F0" wrapText="true">
+                        <font><Font size="13.0"/></font>
+                    </Label>
+                    <Label fx:id="lblPhongMeta" text="Đang tải thông tin phòng..." textFill="#94A3B8" wrapText="true">
+                        <font><Font size="12.0"/></font>
+                    </Label>
+
+                    <Separator opacity="0.2"/>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <VBox HBox.hgrow="ALWAYS" spacing="2.0">
+                            <Label text="Tổng dư nợ hiện tại" textFill="#94A3B8">
+                                <font><Font size="11.0"/></font>
+                            </Label>
+                            <Label fx:id="lblTongCongNo" text="0 VNĐ" textFill="#FBBF24">
+                                <font><Font name="System Bold" size="20.0"/></font>
+                            </Label>
+                        </VBox>
+                        <Label fx:id="lblSoHoaDonCho" text="0 HĐ chưa hoàn tất" textFill="#CBD5E1" wrapText="true">
+                            <font><Font size="12.0"/></font>
+                        </Label>
+                    </HBox>
+                </VBox>
+
+                <!-- Thanh chuyển tab kiểu ứng dụng di động -->
+                <HBox spacing="6.0" styleClass="mobile-segment-bar">
+                    <Button fx:id="btnSegmentHoaDon" text="Hóa đơn" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            onAction="#handleSelectHoaDonTab" styleClass="mobile-segment-btn-active"/>
+                    <Button fx:id="btnSegmentThanhToan" text="Thanh toán" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            onAction="#handleSelectThanhToanTab" styleClass="mobile-segment-btn"/>
+                    <Button fx:id="btnSegmentCanHo" text="Căn hộ &amp; MK" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                            onAction="#handleSelectCanHoTab" styleClass="mobile-segment-btn"/>
+                </HBox>
+
+                <!-- SECTION 1: DANH SÁCH HÓA ĐƠN (CARD VIEW) -->
+                <VBox fx:id="boxHoaDonSection" spacing="10.0">
+                    <HBox spacing="8.0">
+                        <ComboBox fx:id="cbNamFilter" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <ComboBox fx:id="cbTrangThaiFilter" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <VBox fx:id="cardsHoaDonContainer" spacing="10.0"/>
+                </VBox>
+
+                <!-- SECTION 2: LỊCH SỬ THANH TOÁN (CARD VIEW) -->
+                <VBox fx:id="boxThanhToanSection" spacing="10.0" visible="false" managed="false">
+                    <Label text="Lịch sử giao dịch của căn hộ" styleClass="label-field"/>
+                    <VBox fx:id="cardsThanhToanContainer" spacing="10.0"/>
+                </VBox>
+
+                <!-- SECTION 3: THÔNG TIN CĂN HỘ & ĐỔI MẬT KHẨU -->
+                <VBox fx:id="boxCanHoSection" spacing="12.0" visible="false" managed="false">
+                    <VBox spacing="8.0" styleClass="mobile-card">
+                        <Label text="🏠 Thông tin căn hộ &amp; Hộ khẩu" styleClass="label-field"/>
+                        <Label fx:id="lblCanHoChiTiet" text="-" wrapText="true" textFill="#334155"/>
+                        <Separator/>
+                        <Label text="👨‍👩‍👧‍👦 Thành viên trong hộ" styleClass="label-field"/>
+                        <VBox fx:id="cardsThanhVienContainer" spacing="6.0"/>
+                    </VBox>
+
+                    <VBox spacing="10.0" styleClass="mobile-card">
+                        <Label text="🔐 Đổi mật khẩu" styleClass="label-field"/>
+                        <PasswordField fx:id="txtPortalOldPass" promptText="Mật khẩu hiện tại"/>
+                        <PasswordField fx:id="txtPortalNewPass" promptText="Mật khẩu mới (tối thiểu 6 ký tự)"/>
+                        <PasswordField fx:id="txtPortalConfirmPass" promptText="Xác nhận mật khẩu mới"/>
+                        <Label fx:id="lblPortalPassMessage" visible="false" managed="false" wrapText="true"/>
+                        <Button text="Đổi mật khẩu" maxWidth="Infinity"
+                                onAction="#handlePortalChangePassword" styleClass="btn-primary"/>
+                    </VBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

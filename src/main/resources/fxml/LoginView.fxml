@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<HBox prefHeight="620.0" prefWidth="920.0"
+      stylesheets="@../css/style.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.LoginController">
+
+    <!-- Cột trái: Giới thiệu hệ thống -->
+    <VBox prefWidth="360.0" spacing="16.0" alignment="CENTER_LEFT"
+          style="-fx-background-color: #1E293B;" HBox.hgrow="NEVER">
+        <padding>
+            <Insets top="40.0" right="32.0" bottom="40.0" left="32.0"/>
+        </padding>
+
+        <Label text="BLUEMOON" textFill="WHITE">
+            <font><Font name="System Bold" size="30.0"/></font>
+        </Label>
+        <Label text="Hệ thống Quản lý Chung cư &amp; Cổng Cư Dân" textFill="#94A3B8" wrapText="true">
+            <font><Font size="14.0"/></font>
+        </Label>
+
+        <Separator opacity="0.2">
+            <VBox.margin><Insets top="8.0" bottom="8.0"/></VBox.margin>
+        </Separator>
+
+        <VBox spacing="10.0">
+            <Label text="• Ban Quản Lý / Kế toán: Quản lý phòng, hộ khẩu, điện nước, thu tiền và báo cáo."
+                   textFill="#CBD5E1" wrapText="true">
+                <font><Font size="13.0"/></font>
+            </Label>
+            <Label text="• Cổng Cư Dân (Mobile-Ready): Tra cứu hóa đơn, chỉ số điện nước và lịch sử thanh toán theo từng căn hộ."
+                   textFill="#CBD5E1" wrapText="true">
+                <font><Font size="13.0"/></font>
+            </Label>
+            <Label text="• Bảo mật RBAC &amp; BCrypt: Phân quyền chặt chẽ và chặn truy cập chéo giữa các phòng."
+                   textFill="#CBD5E1" wrapText="true">
+                <font><Font size="13.0"/></font>
+            </Label>
+        </VBox>
+
+        <Region VBox.vgrow="ALWAYS"/>
+
+        <VBox spacing="4.0" style="-fx-background-color: #0F172A; -fx-background-radius: 8px; -fx-padding: 12;">
+            <Label text="Tài khoản mẫu (init_bluemoon.sql):" textFill="#94A3B8">
+                <font><Font name="System Bold" size="11.0"/></font>
+            </Label>
+            <Label text="Admin: admin | Nhân viên: nhanvien01" textFill="#E2E8F0">
+                <font><Font size="11.0"/></font>
+            </Label>
+            <Label text="Cư dân: cudan_p101, cudan_p102, cudan_p201" textFill="#E2E8F0">
+                <font><Font size="11.0"/></font>
+            </Label>
+            <Label text="Mật khẩu mặc định: 123456" textFill="#38BDF8">
+                <font><Font name="System Bold" size="11.0"/></font>
+            </Label>
+        </VBox>
+    </VBox>
+
+    <!-- Cột phải: Form Đăng nhập & Đăng ký -->
+    <VBox HBox.hgrow="ALWAYS" alignment="CENTER" style="-fx-background-color: #F8FAFC;">
+        <padding>
+            <Insets top="24.0" right="32.0" bottom="24.0" left="32.0"/>
+        </padding>
+
+        <VBox maxWidth="440.0" spacing="16.0" styleClass="card">
+            <HBox spacing="8.0" styleClass="mobile-segment-bar">
+                <Button fx:id="btnTabLogin" text="Đăng nhập" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                        onAction="#handleSwitchToLogin" styleClass="mobile-segment-btn-active"/>
+                <Button fx:id="btnTabRegister" text="Đăng ký Cư dân" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                        onAction="#handleSwitchToRegister" styleClass="mobile-segment-btn"/>
+            </HBox>
+
+            <!-- FORM ĐĂNG NHẬP -->
+            <VBox fx:id="boxLoginForm" spacing="12.0">
+                <Label text="Đăng nhập hệ thống" styleClass="section-title"/>
+
+                <VBox spacing="4.0">
+                    <Label text="Tên đăng nhập" styleClass="label-field"/>
+                    <TextField fx:id="txtUsername" promptText="VD: admin hoặc cudan_p101"
+                               onAction="#handleLogin"/>
+                </VBox>
+
+                <VBox spacing="4.0">
+                    <Label text="Mật khẩu" styleClass="label-field"/>
+                    <PasswordField fx:id="txtPassword" promptText="Nhập mật khẩu..."
+                                   onAction="#handleLogin"/>
+                </VBox>
+
+                <Label fx:id="lblLoginMessage" visible="false" managed="false" wrapText="true"/>
+
+                <Button fx:id="btnLogin" text="Đăng nhập" maxWidth="Infinity"
+                        onAction="#handleLogin" styleClass="btn-primary"/>
+            </VBox>
+
+            <!-- FORM ĐĂNG KÝ CƯ DÂN -->
+            <ScrollPane fx:id="scrollRegisterForm" visible="false" managed="false"
+                        fitToWidth="true" maxHeight="440.0"
+                        style="-fx-background-color: transparent; -fx-background: transparent;">
+                <VBox spacing="10.0">
+                    <Label text="Đăng ký tài khoản Cổng cư dân" styleClass="section-title"/>
+                    <Label text="Nhập đúng Mã phòng và CCCD/SĐT đã khai báo với Ban Quản Lý để liên kết căn hộ."
+                           wrapText="true" textFill="#64748B">
+                        <font><Font size="12.0"/></font>
+                    </Label>
+
+                    <VBox spacing="4.0">
+                        <Label text="Tên đăng nhập *" styleClass="label-field"/>
+                        <TextField fx:id="txtRegUsername" promptText="Từ 4 ký tự (VD: cudan_p202)"/>
+                    </VBox>
+
+                    <HBox spacing="10.0">
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label text="Mật khẩu *" styleClass="label-field"/>
+                            <PasswordField fx:id="txtRegPassword" promptText="Tối thiểu 6 ký tự"/>
+                        </VBox>
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label text="Xác nhận *" styleClass="label-field"/>
+                            <PasswordField fx:id="txtRegConfirmPassword" promptText="Nhập lại mật khẩu"/>
+                        </VBox>
+                    </HBox>
+
+                    <VBox spacing="4.0">
+                        <Label text="Họ và tên *" styleClass="label-field"/>
+                        <TextField fx:id="txtRegHoTen" promptText="VD: Phạm Minh Tuấn"/>
+                    </VBox>
+
+                    <HBox spacing="10.0">
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label text="Mã phòng *" styleClass="label-field"/>
+                            <TextField fx:id="txtRegMaPhong" promptText="VD: P202"/>
+                        </VBox>
+                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                            <Label text="CCCD hoặc SĐT đã đăng ký *" styleClass="label-field"/>
+                            <TextField fx:id="txtRegCccdHoacSdt" promptText="CCCD hoặc SĐT chủ hộ/cư dân"/>
+                        </VBox>
+                    </HBox>
+
+                    <VBox spacing="4.0">
+                        <Label text="Số điện thoại liên hệ" styleClass="label-field"/>
+                        <TextField fx:id="txtRegSoDienThoai" promptText="Để trống nếu dùng SĐT đã đăng ký"/>
+                    </VBox>
+
+                    <Label fx:id="lblRegisterMessage" visible="false" managed="false" wrapText="true"/>
+
+                    <Button text="Đăng ký tài khoản" maxWidth="Infinity"
+                            onAction="#handleRegister" styleClass="btn-success"/>
+                </VBox>
+            </ScrollPane>
+        </VBox>
+    </VBox>
+</HBox>
