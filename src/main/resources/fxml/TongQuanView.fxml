@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true" style="-fx-background-color: #F8FAFC; -fx-background: #F8FAFC;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="vn.bluemoon.controller.TongQuanController">
+    <content>
+        <VBox spacing="20.0" style="-fx-background-color: #F8FAFC;">
+            <padding>
+                <Insets bottom="24.0" left="24.0" right="24.0" top="20.0"/>
+            </padding>
+
+            <!-- Header chào mừng -->
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <VBox spacing="4.0">
+                    <Label style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"
+                           text="Bảng điều khiển Tổng quan Chung cư BlueMoon"/>
+                    <Label fx:id="lblThoiGianCapNhat" style="-fx-font-size: 13px; -fx-text-fill: #64748B;"
+                           text="Thống kê dữ liệu thời gian thực từ hệ thống"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button onAction="#handleLamMoi"
+                        style="-fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 16; -fx-background-radius: 6; -fx-cursor: hand;"
+                        text="↻  Làm mới số liệu"/>
+            </HBox>
+
+            <!-- 4 Thẻ KPI Thống kê nhanh -->
+            <GridPane hgap="16.0" vgap="16.0">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="SOMETIMES" percentWidth="25.0"/>
+                    <ColumnConstraints hgrow="SOMETIMES" percentWidth="25.0"/>
+                    <ColumnConstraints hgrow="SOMETIMES" percentWidth="25.0"/>
+                    <ColumnConstraints hgrow="SOMETIMES" percentWidth="25.0"/>
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints vgrow="SOMETIMES"/>
+                </rowConstraints>
+
+                <!-- Card 1: Căn hộ / Phòng -->
+                <VBox spacing="6.0"
+                      style="-fx-background-color: white; -fx-padding: 18; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;"
+                      GridPane.columnIndex="0">
+                    <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #64748B;"
+                           text="TÌNH TRẠNG CĂN HỘ"/>
+                    <Label fx:id="lblSoPhong" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"
+                           text="0 / 0"/>
+                    <Label fx:id="lblChiTietPhong" style="-fx-font-size: 12px; -fx-text-fill: #16A34A;"
+                           text="Đang sử dụng / Tổng số phòng"/>
+                </VBox>
+
+                <!-- Card 2: Hộ gia đình & Nhân khẩu -->
+                <VBox spacing="6.0"
+                      style="-fx-background-color: white; -fx-padding: 18; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;"
+                      GridPane.columnIndex="1">
+                    <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #64748B;"
+                           text="CƯ DÂN &amp; HỘ GIA ĐÌNH"/>
+                    <Label fx:id="lblSoCuDan" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"
+                           text="0 cư dân"/>
+                    <Label fx:id="lblSoHo" style="-fx-font-size: 12px; -fx-text-fill: #64748B;"
+                           text="Thuộc 0 hộ đang cư trú"/>
+                </VBox>
+
+                <!-- Card 3: Tổng đã thu -->
+                <VBox spacing="6.0"
+                      style="-fx-background-color: white; -fx-padding: 18; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;"
+                      GridPane.columnIndex="2">
+                    <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #64748B;"
+                           text="TỔNG DOANH THU ĐÃ THU"/>
+                    <Label fx:id="lblTongDaThu" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #16A34A;"
+                           text="0 đ"/>
+                    <Label style="-fx-font-size: 12px; -fx-text-fill: #64748B;"
+                           text="Giao dịch thanh toán thành công"/>
+                </VBox>
+
+                <!-- Card 4: Hóa đơn chưa hoàn tất -->
+                <VBox spacing="6.0"
+                      style="-fx-background-color: white; -fx-padding: 18; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;"
+                      GridPane.columnIndex="3">
+                    <Label style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #64748B;"
+                           text="HÓA ĐƠN CẦN THU"/>
+                    <Label fx:id="lblHoaDonNo" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #DC2626;"
+                           text="0 hóa đơn"/>
+                    <Label fx:id="lblTongTienNo" style="-fx-font-size: 12px; -fx-text-fill: #DC2626;"
+                           text="Tổng giá trị: 0 đ"/>
+                </VBox>
+            </GridPane>
+
+            <!-- Bảng Hóa đơn chưa thanh toán / quá hạn cần theo dõi -->
+            <VBox spacing="12.0"
+                  style="-fx-background-color: white; -fx-padding: 18; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;">
+                <HBox alignment="CENTER_LEFT">
+                    <Label style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1E293B;"
+                           text="Danh sách Hóa đơn chưa hoàn tất thanh toán"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label style="-fx-font-size: 12px; -fx-text-fill: #64748B;"
+                           text="Ưu tiên theo dõi quá hạn và chưa thanh toán"/>
+                </HBox>
+
+                <TableView fx:id="tblHoaDonCanThu" prefHeight="310.0">
+                    <columns>
+                        <TableColumn fx:id="colMaHD" prefWidth="80.0" text="Mã HĐ"/>
+                        <TableColumn fx:id="colPhong" prefWidth="90.0" text="Phòng"/>
+                        <TableColumn fx:id="colChuHo" prefWidth="180.0" text="Chủ hộ"/>
+                        <TableColumn fx:id="colKy" prefWidth="100.0" text="Kỳ thu"/>
+                        <TableColumn fx:id="colTongTien" prefWidth="140.0" text="Tổng tiền"/>
+                        <TableColumn fx:id="colHanChot" prefWidth="120.0" text="Hạn chót"/>
+                        <TableColumn fx:id="colTrangThai" prefWidth="170.0" text="Trạng thái"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -127,7 +127,9 @@ public class MainController {
         }
         setActiveButton(btnTongQuan);
         lblPageTitle.setText("TỔNG QUAN HỆ THỐNG");
-        showPlaceholder("Màn hình Tổng quan", "Dashboard thống kê nhanh tình hình chung cư BlueMoon.");
+        loadView("/fxml/TongQuanView.fxml",
+                "Màn hình Tổng quan",
+                "Không tìm thấy resources/fxml/TongQuanView.fxml.");
     }
 
     @FXML
