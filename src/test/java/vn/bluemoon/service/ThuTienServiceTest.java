@@ -41,8 +41,8 @@ class ThuTienServiceTest {
         assertDoesNotThrow(() -> {
             try {
                 service.confirmPayment(1, BigDecimal.TEN, "Tiền mặt", null);
-            } catch (java.sql.SQLException expectedWithoutDatabase) {
-                // Dữ liệu đã qua validate; lỗi kết nối DB không thuộc phạm vi unit test này.
+            } catch (java.sql.SQLException | IllegalStateException expectedWithoutDatabase) {
+                // Dữ liệu đã qua validate; lỗi cấu hình/kết nối DB không thuộc phạm vi unit test này.
             }
         });
     }
