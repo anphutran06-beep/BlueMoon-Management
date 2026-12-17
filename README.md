@@ -46,12 +46,13 @@ git clone https://github.com/anphutran06-beep/BlueMoon-Management.git
 ```
 
 ### Bước 2: Khởi tạo Database trên SQL Server
-1. Mở **SQL Server Management Studio (SSMS)** và đăng nhập (quyền `sa` hoặc Windows Authentication).
-2. Mở file `database/init_bluemoon.sql` trong thư mục dự án và nhấn **Execute (`F5`)**.
-3. Script sẽ tự động thiết lập:
+1. Đảm bảo SQL Server đã bật **TCP/IP (cổng `1433`)** trong **SQL Server Configuration Manager** và bật chế độ **SQL Server and Windows Authentication mode (Mixed Mode)** (chuột phải Server trong SSMS → **Properties** → **Security**), sau đó khởi động lại dịch vụ SQL Server.
+2. Mở **SQL Server Management Studio (SSMS)** và đăng nhập (quyền `sa` hoặc Windows Authentication).
+3. Mở file `database/init_bluemoon.sql` trong thư mục dự án và nhấn **Execute (`F5`)**.
+4. Script sẽ tự động thiết lập:
    * **Database:** `BlueMoonDB_Final` (kèm các bảng, ràng buộc, index tối ưu và dữ liệu mẫu).
    * **Tài khoản kết nối DB của ứng dụng:** `bluemoon_app` / Mật khẩu: `12345678`.
-   * **Tài khoản đăng nhập test trên app:** `admin` / Mật khẩu: `123456`.
+   * **Tài khoản đăng nhập test trên app:** `admin` / Mật khẩu: `123456` (cùng `nhanvien01`, `cudan_p101`, `cudan_p102`, `cudan_p201`).
 
 ### Bước 3: Cấu hình chạy trên IntelliJ IDEA
 1. Mở thư mục `BlueMoon-Management` bằng **IntelliJ IDEA** và đợi Maven tự động tải xong các thư viện.

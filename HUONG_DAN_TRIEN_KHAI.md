@@ -9,11 +9,11 @@
 ---
 
 ## 2. Thiết lập Cơ sở dữ liệu (SQL Server)
-1. Mở **SQL Server Configuration Manager** → **SQL Server Network Configuration** → **Protocols for SQLEXPRESS (hoặc MSSQLSERVER)** → đảm bảo **TCP/IP** đang ở trạng thái **Enabled** và lắng nghe tại cổng **1433**.
-2. Khởi động lại dịch vụ SQL Server nếu vừa thay đổi cấu hình cổng.
-3. Mở **SSMS**, kết nối vào SQL Server local (`localhost` hoặc `.\SQLEXPRESS`).
-4. Tạo/mở script khởi tạo trong thư mục `database/init_bluemoon.sql` của mã nguồn và chạy (**Execute**) để tạo database **`BlueMoonDB_Final`** cùng toàn bộ bảng và dữ liệu mẫu.
-5. Tạo hoặc kiểm tra tài khoản SQL Server Authentication (ví dụ: `bluemoon_app`) có quyền truy cập đọc/ghi trên database `BlueMoonDB_Final`.
+1. Mở **SQL Server Configuration Manager** → **SQL Server Network Configuration** → **Protocols for SQLEXPRESS (hoặc MSSQLSERVER)** → đảm bảo **TCP/IP** đang ở trạng thái **Enabled** và lắng nghe tại cổng **1433** (trong tab **IP Addresses** → mục **IPAll** → đặt **TCP Port** = `1433`, xóa trống **TCP Dynamic Ports**).
+2. Mở **SSMS**, kết nối vào SQL Server local (`localhost` hoặc `.\SQLEXPRESS`) bằng Windows Authentication → chuột phải tên Server → **Properties** → **Security** → chọn **SQL Server and Windows Authentication mode** (Mixed Mode).
+3. Khởi động lại dịch vụ SQL Server trong **SQL Server Configuration Manager** hoặc `services.msc` để áp dụng cấu hình cổng và Mixed Mode.
+4. Mở script khởi tạo trong thư mục `database/init_bluemoon.sql` của mã nguồn và chạy (**Execute**) để tạo database **`BlueMoonDB_Final`** cùng toàn bộ bảng, dữ liệu mẫu và tài khoản SQL `bluemoon_app` (mật khẩu `12345678`).
+5. Nếu dùng tài khoản SQL khác hoặc kết nối host/cổng khác mặc định `localhost:1433`, có thể cấu hình thêm biến môi trường `BLUEMOON_DB_URL`.
 
 ---
 

@@ -4,8 +4,17 @@
 -- DBMS: Microsoft SQL Server
 -- =====================================================
 
-IF DB_ID('BlueMoonDB_Final') IS NULL
-    CREATE DATABASE BlueMoonDB_Final;
+USE master;
+GO
+
+IF DB_ID('BlueMoonDB_Final') IS NOT NULL
+BEGIN
+    ALTER DATABASE BlueMoonDB_Final SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE BlueMoonDB_Final;
+END
+GO
+
+CREATE DATABASE BlueMoonDB_Final;
 GO
 
 USE BlueMoonDB_Final;
@@ -370,11 +379,11 @@ GO
 
 -- 1. TAI KHOAN (Mật khẩu mặc định của tất cả tài khoản test là: 123456)
 INSERT INTO TaiKhoan (TenDangNhap, MatKhauHash, HoTen, SoDienThoai, VaiTro, TrangThai) VALUES
-('admin',      '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Ban Quản Lý BlueMoon',   '0901234567', 'ADMIN',     1),
-('nhanvien01', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Lê Thu Trang (Kế toán)', '0901000002', 'NHAN_VIEN', 1),
-('cudan_p101', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Nguyễn Văn Hùng',        '0912345678', 'CU_DAN',    1),
-('cudan_p102', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Trần Thị Mai Lan',       '0987654321', 'CU_DAN',    1),
-('cudan_p201', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', N'Lê Hoàng Nam',           '0905112233', 'CU_DAN',    1);
+('admin',      '$2a$10$WSVg1XKiu0TGUqDDrtw5S.p70qUxTvh8A6ZO8ylmZXiHgj.mmgT2e', N'Ban Quản Lý BlueMoon',   '0901234567', 'ADMIN',     1),
+('nhanvien01', '$2a$10$WSVg1XKiu0TGUqDDrtw5S.p70qUxTvh8A6ZO8ylmZXiHgj.mmgT2e', N'Lê Thu Trang (Kế toán)', '0901000002', 'NHAN_VIEN', 1),
+('cudan_p101', '$2a$10$WSVg1XKiu0TGUqDDrtw5S.p70qUxTvh8A6ZO8ylmZXiHgj.mmgT2e', N'Nguyễn Văn Hùng',        '0912345678', 'CU_DAN',    1),
+('cudan_p102', '$2a$10$WSVg1XKiu0TGUqDDrtw5S.p70qUxTvh8A6ZO8ylmZXiHgj.mmgT2e', N'Trần Thị Mai Lan',       '0987654321', 'CU_DAN',    1),
+('cudan_p201', '$2a$10$WSVg1XKiu0TGUqDDrtw5S.p70qUxTvh8A6ZO8ylmZXiHgj.mmgT2e', N'Lê Hoàng Nam',           '0905112233', 'CU_DAN',    1);
 GO
 
 -- 2. PHONG / CAN HO (Đủ 3 trạng thái: Đang sử dụng, Còn trống, Bảo trì)
@@ -482,13 +491,19 @@ GO
 USE master;
 GO
 IF NOT EXISTS (SELECT * FROM sys.server_principals WHERE name = N'bluemoon_app')
-    CREATE LOGIN bluemoon_app WITH PASSWORD = '12345678';
+    CREATE LOGIN bluemoon_app WITH PASSWORD = N'12345678', CHECK_POLICY = OFF, CHECK_EXPIRATION = OFF;
+ELSE
+    ALTER LOGIN bluemoon_app WITH PASSWORD = N'12345678', CHECK_POLICY = OFF, CHECK_EXPIRATION = OFF;
+GO
+ALTER LOGIN bluemoon_app ENABLE;
 GO
 
 USE BlueMoonDB_Final;
 GO
 IF NOT EXISTS (SELECT * FROM sys.database_principals WHERE name = N'bluemoon_app')
     CREATE USER bluemoon_app FOR LOGIN bluemoon_app;
+ELSE
+    ALTER USER bluemoon_app WITH LOGIN = bluemoon_app;
 GO
 
 ALTER ROLE db_datareader ADD MEMBER bluemoon_app;
