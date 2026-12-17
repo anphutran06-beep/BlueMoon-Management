@@ -41,7 +41,7 @@ public class SoDoTangController {
 
     @FXML
     public void initialize() {
-        cbFilterTrangThai.getItems().setAll("Tất cả trạng thái", "Trống", "Đang ở", "Bảo trì");
+        cbFilterTrangThai.getItems().setAll("Tất cả trạng thái", "Còn trống", "Đang sử dụng", "Bảo trì");
         cbFilterTrangThai.getSelectionModel().selectFirst();
         handleRefresh();
     }
@@ -146,12 +146,12 @@ public class SoDoTangController {
     private VBox createRoomCard(Phong room) {
         String status = nullToEmpty(room.getTrangThai());
         String bgColor = switch (status) {
-            case "Đang ở" -> "#dcfce7";
+            case "Đang sử dụng" -> "#dcfce7";
             case "Bảo trì" -> "#fef3c7";
             default -> "#e0f2fe";
         };
         String borderColor = switch (status) {
-            case "Đang ở" -> "#22c55e";
+            case "Đang sử dụng" -> "#22c55e";
             case "Bảo trì" -> "#f59e0b";
             default -> "#0ea5e9";
         };
