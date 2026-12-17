@@ -11,7 +11,7 @@
         <Insets top="16.0" right="16.0" bottom="16.0" left="16.0" />
     </padding>
 
-    <!-- THANH LỌC & LÀM MỚI -->
+    <!-- THANH LỌC & CHÚ THÍCH MÀU -->
     <HBox spacing="12.0" alignment="CENTER_LEFT" styleClass="card">
         <padding>
             <Insets top="12.0" right="14.0" bottom="12.0" left="14.0" />
@@ -22,11 +22,17 @@
         <Button text="Lọc" styleClass="btn-secondary" onAction="#handleFilter" />
         <Button text="Làm mới" styleClass="btn-secondary" onAction="#handleRefresh" />
         <Region HBox.hgrow="ALWAYS" />
+        <HBox spacing="6.0" alignment="CENTER_LEFT">
+            <Label text="■" style="-fx-text-fill: #16a34a; -fx-font-size: 14px;" />
+            <Label text="Đang sử dụng" styleClass="muted-text" />
+            <Label text="■" style="-fx-text-fill: #2563eb; -fx-font-size: 14px; -fx-padding: 0 0 0 8;" />
+            <Label text="Còn trống" styleClass="muted-text" />
+        </HBox>
         <Label fx:id="lblTongQuan" styleClass="muted-text" />
     </HBox>
 
     <!-- VÙNG HIỂN THỊ CÁC TẦNG -->
-    <ScrollPane fx:id="scrollPaneTang" fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="card">
+    <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="card">
         <padding>
             <Insets top="14.0" right="14.0" bottom="14.0" left="14.0" />
         </padding>

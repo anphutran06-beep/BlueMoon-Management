@@ -6,13 +6,12 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import vn.bluemoon.model.Phong;
 import vn.bluemoon.repository.PhongRepository;
 
+import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +30,6 @@ public class SoDoTangController {
     private Label lblTongQuan;
 
     @FXML
-    private ScrollPane scrollPaneTang;
-
-    @FXML
     private VBox containerTang;
 
     private final PhongRepository phongRepository = new PhongRepository();
@@ -41,8 +37,17 @@ public class SoDoTangController {
 
     @FXML
     public void initialize() {
-        cbFilterTrangThai.getItems().setAll("Tất cả trạng thái", "Trống", "Đang ở", "Bảo trì");
+        cbFilterTrangThai.getItems().setAll(
+                "Tất cả trạng thái",
+                "Đang sử dụng",
+                "Còn trống",
+                "Bảo trì"
+        );
         cbFilterTrangThai.getSelectionModel().selectFirst();
+
+        cbFilterTang.setOnAction(e -> handleFilter());
+        cbFilterTrangThai.setOnAction(e -> handleFilter());
+
         handleRefresh();
     }
 
@@ -50,7 +55,7 @@ public class SoDoTangController {
     private void handleRefresh() {
         try {
             allRooms = phongRepository.findAll();
-        } catch (java.sql.SQLException e) {
+        } catch (SQLException e) {
             allRooms = List.of();
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Lỗi tải dữ liệu");
@@ -59,16 +64,18 @@ public class SoDoTangController {
             alert.showAndWait();
         }
 
-        List<String> tangOptions = allRooms.stream()
-                .map(p -> "Tầng " + p.getTang())
+        List<Integer> tangList = allRooms.stream()
+                .map(Phong::getTang)
                 .distinct()
-                .sorted(Comparator.comparingInt(s -> Integer.parseInt(s.replace("Tầng ", "").trim())))
+                .sorted()
                 .toList();
 
         String currentTang = cbFilterTang.getValue();
         cbFilterTang.getItems().clear();
         cbFilterTang.getItems().add("Tất cả tầng");
-        cbFilterTang.getItems().addAll(tangOptions);
+        for (Integer tang : tangList) {
+            cbFilterTang.getItems().add("Tầng " + tang);
+        }
 
         if (currentTang != null && cbFilterTang.getItems().contains(currentTang)) {
             cbFilterTang.setValue(currentTang);
@@ -85,19 +92,23 @@ public class SoDoTangController {
         String selectedTrangThai = cbFilterTrangThai.getValue();
 
         List<Phong> filtered = allRooms.stream()
-                .filter(p -> {
-                    if (selectedTang == null || selectedTang.equals("Tất cả tầng")) {
-                        return true;
-                    }
-                    return ("Tầng " + p.getTang()).equals(selectedTang);
-                })
+                .filter(p -> selectedTang == null
+                        || selectedTang.equals("Tất cả tầng")
+                        || ("Tầng " + p.getTang()).equals(selectedTang))
                 .filter(p -> {
                     if (selectedTrangThai == null || selectedTrangThai.equals("Tất cả trạng thái")) {
                         return true;
                     }
+                    String roomStatus = nullToEmpty(p.getTrangThai()).toLowerCase();
+                    if ("Đang sử dụng".equalsIgnoreCase(selectedTrangThai)) {
+                        return roomStatus.contains("đang sử dụng") || roomStatus.contains("đang ở");
+                    }
+                    if ("Còn trống".equalsIgnoreCase(selectedTrangThai)) {
+                        return roomStatus.contains("trống");
+                    }
                     return selectedTrangThai.equalsIgnoreCase(nullToEmpty(p.getTrangThai()));
                 })
-                .collect(Collectors.toList());
+                .toList();
 
         lblTongQuan.setText("Hiển thị: " + filtered.size() + " / " + allRooms.size() + " phòng");
         renderFloorMap(filtered);
@@ -127,8 +138,13 @@ public class SoDoTangController {
                     .toList();
 
             VBox floorSection = new VBox(10.0);
-            floorSection.setPadding(new Insets(10.0));
-            floorSection.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-border-color: #e2e8f0; -fx-border-radius: 8;");
+            floorSection.setPadding(new Insets(12.0));
+            floorSection.setStyle(
+                    "-fx-background-color: #f8fafc;" +
+                            "-fx-background-radius: 8;" +
+                            "-fx-border-color: #e2e8f0;" +
+                            "-fx-border-radius: 8;"
+            );
 
             Label floorTitle = new Label("Tầng " + tang + " (" + floorRooms.size() + " phòng)");
             floorTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
@@ -145,20 +161,37 @@ public class SoDoTangController {
 
     private VBox createRoomCard(Phong room) {
         String status = nullToEmpty(room.getTrangThai());
-        String bgColor = switch (status) {
-            case "Đang ở" -> "#dcfce7";
-            case "Bảo trì" -> "#fef3c7";
-            default -> "#e0f2fe";
-        };
-        String borderColor = switch (status) {
-            case "Đang ở" -> "#22c55e";
-            case "Bảo trì" -> "#f59e0b";
-            default -> "#0ea5e9";
-        };
+        String normalized = status.toLowerCase();
+
+        String bgColor;
+        String borderColor;
+        String statusColor;
+
+        if (normalized.contains("đang sử dụng") || normalized.contains("đang ở")) {
+            // Màu xanh lá: Đang sử dụng
+            bgColor = "#dcfce7";
+            borderColor = "#16a34a";
+            statusColor = "#15803d";
+        } else if (normalized.contains("trống")) {
+            // Màu xanh dương: Còn trống
+            bgColor = "#dbeafe";
+            borderColor = "#2563eb";
+            statusColor = "#1d4ed8";
+        } else if (normalized.contains("bảo trì")) {
+            // Màu vàng cam: Bảo trì
+            bgColor = "#fef3c7";
+            borderColor = "#d97706";
+            statusColor = "#b45309";
+        } else {
+            // Màu xám: Trạng thái khác / chưa rõ
+            bgColor = "#f1f5f9";
+            borderColor = "#64748b";
+            statusColor = "#475569";
+        }
 
         VBox card = new VBox(4.0);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPrefWidth(155.0);
+        card.setPrefWidth(160.0);
         card.setPadding(new Insets(10.0));
         card.setStyle(
                 "-fx-background-color: " + bgColor + ";" +
@@ -173,7 +206,7 @@ public class SoDoTangController {
         lblMaPhong.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #0f172a;");
 
         Label lblTrangThai = new Label(status.isEmpty() ? "Chưa rõ" : status);
-        lblTrangThai.setStyle("-fx-font-size: 12px; -fx-text-fill: #334155;");
+        lblTrangThai.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: " + statusColor + ";");
 
         Label lblDienTich = new Label(room.getDienTich() + " m²");
         lblDienTich.setStyle("-fx-font-size: 11px; -fx-text-fill: #475569;");
