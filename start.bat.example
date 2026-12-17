@@ -1,0 +1,7 @@
+@echo off
+title BlueMoon App
+set BLUEMOON_DB_USER=YOUR_SQL_USERNAME
+set BLUEMOON_DB_PASSWORD=YOUR_SQL_PASSWORD
+
+java -jar target\bluemoon-1.0-SNAPSHOT.jar
+pause
