@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12.0" styleClass="content-pane"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="vn.bluemoon.controller.BaoCaoTabController">
+
+    <!-- Bộ lọc & xuất báo cáo -->
+    <HBox spacing="8.0" alignment="CENTER_LEFT" styleClass="card">
+        <Label text="Năm:" styleClass="label-field" minWidth="-Infinity" />
+        <ComboBox fx:id="cbReportYear" prefWidth="105.0" minWidth="-Infinity" />
+        <TextField fx:id="txtReportSearch" promptText="Lọc phòng / chủ hộ..." prefWidth="150.0" HBox.hgrow="SOMETIMES" />
+        <CheckBox fx:id="chkOnlyOverdue" text="Chỉ quá hạn" minWidth="-Infinity" />
+        <Button text="Tải" onAction="#handleLoadReports" styleClass="btn-primary" minWidth="-Infinity" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button text="Xuất doanh thu" onAction="#handleExportRevenueCsv" styleClass="btn-secondary" minWidth="-Infinity" />
+        <Button text="Xuất DS nợ" onAction="#handleExportOverdueCsv" styleClass="btn-danger" minWidth="-Infinity" />
+    </HBox>
+
+    <!-- 4 Thẻ KPI tổng hợp -->
+    <HBox spacing="12.0">
+        <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+            <Label text="Tổng doanh thu năm" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+            <Label fx:id="lblKpiTotalRevenue" text="0 đ"
+                   style="-fx-text-fill: #2563EB; -fx-font-size: 20px; -fx-font-weight: bold;" />
+        </VBox>
+        <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+            <Label text="Thu bằng Tiền mặt" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+            <Label fx:id="lblKpiCash" text="0 đ"
+                   style="-fx-text-fill: #16A34A; -fx-font-size: 20px; -fx-font-weight: bold;" />
+        </VBox>
+        <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+            <Label text="Thu Chuyển khoản" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+            <Label fx:id="lblKpiTransfer" text="0 đ"
+                   style="-fx-text-fill: #0284C7; -fx-font-size: 20px; -fx-font-weight: bold;" />
+        </VBox>
+        <VBox spacing="6.0" styleClass="card" HBox.hgrow="ALWAYS">
+            <Label text="Tổng công nợ chưa thu" style="-fx-text-fill: #64748B; -fx-font-size: 13px;" />
+            <Label fx:id="lblKpiTotalDebt" text="0 đ"
+                   style="-fx-text-fill: #DC2626; -fx-font-size: 20px; -fx-font-weight: bold;" />
+        </VBox>
+    </HBox>
+
+    <!-- Biểu đồ + Bảng doanh thu & Danh sách nợ -->
+    <HBox spacing="12.0" VBox.vgrow="ALWAYS">
+        <VBox spacing="10.0" styleClass="card" prefWidth="440.0">
+            <Label text="Doanh thu theo tháng" styleClass="section-title" />
+            <BarChart fx:id="chartRevenue" prefHeight="220.0" animated="false">
+                <xAxis>
+                    <CategoryAxis label="Tháng" />
+                </xAxis>
+                <yAxis>
+                    <NumberAxis label="VNĐ" />
+                </yAxis>
+            </BarChart>
+            <TableView fx:id="tblMonthlyRevenue" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colRevThang" text="Tháng" prefWidth="80.0" />
+                    <TableColumn fx:id="colRevTienMat" text="Tiền mặt" prefWidth="110.0" />
+                    <TableColumn fx:id="colRevChuyenKhoan" text="Chuyển khoản" prefWidth="115.0" />
+                    <TableColumn fx:id="colRevTong" text="Tổng thu" prefWidth="115.0" />
+                </columns>
+            </TableView>
+        </VBox>
+
+        <VBox spacing="10.0" styleClass="card" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Danh sách hộ còn nợ / quá hạn" styleClass="section-title" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblOverdueCount" text="0 hóa đơn" style="-fx-text-fill: #DC2626;" />
+            </HBox>
+            <TableView fx:id="tblOverdue" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colNoPhong" text="Phòng" prefWidth="70.0" />
+                    <TableColumn fx:id="colNoChuHo" text="Chủ hộ" prefWidth="140.0" />
+                    <TableColumn fx:id="colNoSdt" text="SĐT" prefWidth="95.0" />
+                    <TableColumn fx:id="colNoKy" text="Kỳ" prefWidth="70.0" />
+                    <TableColumn fx:id="colNoConNo" text="Còn nợ" prefWidth="110.0" />
+                    <TableColumn fx:id="colNoHanChot" text="Hạn chót" prefWidth="95.0" />
+                    <TableColumn fx:id="colNoQuaHan" text="Quá hạn" prefWidth="75.0" />
+                    <TableColumn fx:id="colNoTrangThai" text="Trạng thái" prefWidth="125.0" />
+                </columns>
+            </TableView>
+        </VBox>
+    </HBox>
+</VBox>
